@@ -18,3 +18,5 @@ class UserOut(BaseModel):
     id: int
     full_name: str
     email: str
+    profile_photo_url: str | None=None
+    language: str = "tr"

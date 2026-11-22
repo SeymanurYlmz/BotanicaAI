@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from database import get_db
 from errors import AppError
@@ -23,7 +24,11 @@ def register(data: RegisterRequest, db:Session = Depends(get_db)):
         password_hash=hash_password(data.password),
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise  AppError(409, "EMAIL_ALREADY_EXISTS", "Bu e-posta adresi zaten kayıtlı.", {"email": "Zaten kullanımda"})    
     db.refresh(user)
 
     return {"user": UserOut.model_validate(user)}
