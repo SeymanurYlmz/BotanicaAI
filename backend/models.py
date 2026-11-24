@@ -26,3 +26,13 @@ class UserSettings(Base):
     daily_fact_enabled: Mapped[bool] = mapped_column(Boolean,server_default=text("true"))
     reminder_time: Mapped[time] = mapped_column(Time,server_default=text("'09:00:00'"))
     timezone: Mapped[str] = mapped_column(Text,server_default=text("'Europe/Istanbul'"))
+
+class AuthSession(Base):
+    __tablename__ = "auth_sessions"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id",ondelete="CASCADE"))
+    token_hash: Mapped[str] = mapped_column(Text,unique=True)
+    device_info: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=text("clock_timestamp()"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
