@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import datetime, time
 
-from sqlalchemy import BigInteger, DateTime, Identity, Text, text
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Identity, Text, Time, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -18,3 +18,11 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=text("clock_timestamp()"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=text("clock_timestamp()"))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+class UserSettings(Base):
+    __tablename__ = "user_settings"
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id",ondelete="CASCADE"), primary_key=True)
+    watering_notif_enabled: Mapped[bool] = mapped_column(Boolean,server_default=text("true"))
+    daily_fact_enabled: Mapped[bool] = mapped_column(Boolean,server_default=text("true"))
+    reminder_time: Mapped[time] = mapped_column(Time,server_default=text("'09:00:00'"))
+    timezone: Mapped[str] = mapped_column(Text,server_default=text("'Europe/Istanbul'"))
