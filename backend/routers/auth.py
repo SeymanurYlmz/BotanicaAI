@@ -48,6 +48,8 @@ def register(data: RegisterRequest, db:Session = Depends(get_db)):
         db.rollback()
         raise AppError(409, "EMAIL_ALREADY_EXISTS", "Bu e-posta adresi zaten kayıtlı.", {"email": "Zaten kullanımda"})
     db.refresh(user)
+    tokens = issue_tokens(db, user)
+    return {"user": UserOut.model_validate(user), **tokens}
 
     return {"user": UserOut.model_validate(user)}
 
