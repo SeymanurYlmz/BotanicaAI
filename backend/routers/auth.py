@@ -9,7 +9,7 @@ from config import settings
 from database import get_db
 from errors import AppError
 from models import AuthSession, User, UserSettings
-from schemas import LoginRequest, RegisterRequest, UserOut
+from schemas import LoginRequest, RefreshRequest, RegisterRequest, UserOut
 from security import create_access_token, create_refresh_token, hash_password, hash_token, verify_password
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
@@ -59,3 +59,21 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
         raise AppError(401, "INVALID_CREDENTIALS", "Geçersiz kimlik bilgileri.", {"email": "E-posta veya şifre hatalı."})
     tokens = issue_tokens(db, user)
     return {"user": UserOut.model_validate(user), **tokens}
+
+@router.post("/refresh")
+def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
+    token_hash = hash_token(data.refresh_token)
+    session = db.scalar(
+        select(AuthSession).where(
+            AuthSession.token_hash == token_hash,
+            AuthSession.revoked_at.is_(None),
+            AuthSession.expires_at > datetime.now(timezone.utc),
+        )
+    )
+    if not session:
+        raise AppError(401, "TOKEN_EXPIRED", "Oturum süresi doldu, lütfen tekrar giriş yapın.")
+    user = db.get(User, session.user_id)
+    if not user or user.deleted_at is not None:
+        raise AppError(401, "TOKEN_EXPIRED", "Oturum süresi doldu, lütfen tekrar giriş yapın.")
+    session.revoked_at = datetime.now(timezone.utc)
+    return issue_tokens(db, user)

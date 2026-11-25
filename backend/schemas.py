@@ -11,6 +11,9 @@ class LoginRequest(BaseModel):
     email : EmailStr
     password : str
 
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
 
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
