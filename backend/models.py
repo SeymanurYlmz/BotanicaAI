@@ -1,6 +1,7 @@
 from datetime import datetime, time
+from decimal import Decimal
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Identity, Text, Time, text
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Identity, Numeric, Text, Time, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -8,7 +9,6 @@ from database import Base
 
 class User(Base):
     __tablename__ = "users"
-
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     full_name: Mapped[str] = mapped_column(Text)
     email: Mapped[str] = mapped_column(Text)
@@ -36,3 +36,11 @@ class AuthSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=text("clock_timestamp()"))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+class EnvironmentCondition(Base):
+    __tablename__ = "environment_conditions"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id",ondelete="CASCADE"))
+    temperature_c: Mapped[Decimal] = mapped_column(Numeric(4, 1))
+    humidity_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=text("clock_timestamp()"))
