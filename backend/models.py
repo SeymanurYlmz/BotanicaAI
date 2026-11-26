@@ -47,7 +47,7 @@ class EnvironmentCondition(Base):
     humidity_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=text("clock_timestamp()"))
 
-    class PlantSpecies(Base):
+class PlantSpecies(Base):
     __tablename__ = "plant_species"
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
