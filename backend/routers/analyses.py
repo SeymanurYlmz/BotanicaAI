@@ -1,9 +1,10 @@
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
+from analysis_service import process_analysis
 from config import settings
 from database import get_db
 from dependencies import get_current_user
@@ -17,6 +18,7 @@ ALLOWED_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp
 
 @router.post("", status_code=202)
 async def create_analysis(
+    background_tasks: BackgroundTasks,
     photo: UploadFile = File(...),
     environment_id: int | None = Form(None),
     user: User = Depends(get_current_user),
@@ -48,4 +50,6 @@ async def create_analysis(
     db.add(analysis)
     db.commit()
     db.refresh(analysis)
+
+    background_tasks.add_task(process_analysis, analysis.id)
     return {"id": analysis.id, "status": analysis.status}
