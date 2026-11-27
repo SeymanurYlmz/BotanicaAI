@@ -96,3 +96,19 @@ class CareRecommendation(Base):
     soil_type: Mapped[str | None] = mapped_column(Text)
     fertilizer_interval_days: Mapped[int | None] = mapped_column(Integer)
     extra_notes: Mapped[str | None] = mapped_column(Text)
+
+class SpeciesCareTemplate(Base):
+    __tablename__ = "species_care_templates"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    species_id: Mapped[int] = mapped_column(ForeignKey("plant_species.id", ondelete="CASCADE"), unique=True)
+    watering_interval_days: Mapped[int] = mapped_column(Integer)
+    light_requirement: Mapped[str] = mapped_column(Text)
+    temp_min_c: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    temp_max_c: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    humidity_min_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    humidity_max_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    pot_type: Mapped[str | None] = mapped_column(Text)
+    soil_type: Mapped[str | None] = mapped_column(Text)
+    fertilizer_interval_days: Mapped[int | None] = mapped_column(Integer)
+    extra_notes: Mapped[str | None] = mapped_column(Text)
