@@ -72,3 +72,9 @@ class AnalysisOut(BaseModel):
     analyzed_at: datetime | None = None
     error: AnalysisErrorOut | None = None
     model_config = ConfigDict(from_attributes=True)
+
+class AnalysisListOut(BaseModel):
+    page: int
+    limit: int
+    total: int
+    items: list[AnalysisOut]
