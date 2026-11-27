@@ -10,6 +10,10 @@ from database import get_db
 from dependencies import get_current_user
 from errors import AppError
 from models import EnvironmentCondition, PlantAnalysis, User
+from sqlalchemy import select
+
+from models import CareRecommendation
+from schemas import AnalysisErrorOut, AnalysisOut, CareOut
 
 router = APIRouter(prefix="/api/v1/analyses", tags=["Analiz"])
 
@@ -53,3 +57,34 @@ async def create_analysis(
 
     background_tasks.add_task(process_analysis, analysis.id)
     return {"id": analysis.id, "status": analysis.status}
+
+ERROR_MESSAGES = {
+    "INVALID_IMAGE": "Fotoğraf işlenemedi.",
+    "AI_TIMEOUT": "Yapay zekâ servisi zamanında yanıt vermedi.",
+    "AI_INVALID_OUTPUT": "Yapay zekâ geçerli bir sonuç üretemedi.",
+    "AI_UNAVAILABLE": "Yapay zekâ servisine ulaşılamadı.",
+}
+
+
+@router.get("/{analysis_id}", response_model=AnalysisOut)
+def get_analysis(
+    analysis_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    analysis = db.get(PlantAnalysis, analysis_id)
+    if analysis is None or analysis.user_id != user.id:
+        raise AppError(404, "NOT_FOUND", "Analiz bulunamadı.")
+
+    result = AnalysisOut.model_validate(analysis)
+
+    care = db.scalar(select(CareRecommendation).where(CareRecommendation.analysis_id == analysis.id))
+    if care is not None:
+        result.care = CareOut.model_validate(care)
+
+    if analysis.status == "failed":
+        result.error = AnalysisErrorOut(
+            code=analysis.error_code,
+            message=ERROR_MESSAGES.get(analysis.error_code, "Analiz başarısız oldu."),
+        )
+    return result

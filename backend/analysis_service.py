@@ -3,11 +3,18 @@ from pathlib import Path
 
 from sqlalchemy import select
 
+
 import ai_client
 from config import settings
 from database import SessionLocal
-from models import PlantAnalysis, PlantSpecies
-from rules import decide_recognition
+from models import (
+    CareRecommendation,
+    EnvironmentCondition,
+    PlantAnalysis,
+    PlantSpecies,
+    SpeciesCareTemplate,
+)
+from rules import build_summary, calculate_care_score, decide_recognition
 
 
 def mark_failed(db, analysis_id: int, error_code: str) -> None:
@@ -18,6 +25,22 @@ def mark_failed(db, analysis_id: int, error_code: str) -> None:
         analysis.error_code = error_code
         analysis.analyzed_at = datetime.now(timezone.utc)
         db.commit()
+
+
+def copy_care(analysis_id: int, template: SpeciesCareTemplate) -> CareRecommendation:
+    return CareRecommendation(
+        analysis_id=analysis_id,
+        watering_interval_days=template.watering_interval_days,
+        light_requirement=template.light_requirement,
+        temp_min_c=template.temp_min_c,
+        temp_max_c=template.temp_max_c,
+        humidity_min_pct=template.humidity_min_pct,
+        humidity_max_pct=template.humidity_max_pct,
+        pot_type=template.pot_type,
+        soil_type=template.soil_type,
+        fertilizer_interval_days=template.fertilizer_interval_days,
+        extra_notes=template.extra_notes,
+    )
 
 
 def process_analysis(analysis_id: int) -> None:
@@ -47,9 +70,25 @@ def process_analysis(analysis_id: int) -> None:
         analysis.health_percent = result["health_percent"]
         analysis.model_version = result["model_version"]
         analysis.raw_ai_response = result
+
+        species_name = None
+        care_score = None
         if status == "recognized":
+            species_name = species.name_tr
             analysis.species_id = species.id
-            analysis.detected_species = species.name_tr
+            analysis.detected_species = species_name
+            template = db.scalar(
+                select(SpeciesCareTemplate).where(SpeciesCareTemplate.species_id == species.id)
+            )
+            if template is not None:
+                environment = None
+                if analysis.environment_id is not None:
+                    environment = db.get(EnvironmentCondition, analysis.environment_id)
+                care_score = calculate_care_score(template, environment)
+                analysis.care_score = care_score
+                db.add(copy_care(analysis.id, template))
+
+        analysis.summary_text = build_summary(status, species_name, analysis.health_percent, care_score)
         analysis.status = "completed"
         analysis.analyzed_at = datetime.now(timezone.utc)
         db.commit()
@@ -57,3 +96,5 @@ def process_analysis(analysis_id: int) -> None:
         mark_failed(db, analysis_id, "AI_INVALID_OUTPUT")
     finally:
         db.close()
+
+
