@@ -1,3 +1,4 @@
+import calendar
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -8,17 +9,22 @@ from config import settings
 from database import get_db
 from dependencies import get_current_user
 from errors import AppError
-from models import CareRecommendation, CareReminder, Plant, PlantAnalysis, PlantSpecies, User
+from models import CareLog, CareRecommendation, CareReminder, Plant, PlantAnalysis, PlantSpecies, User
 from plant_service import build_plant_summary, get_own_plant
 from routers.analyses import build_analysis_out
 from schemas import (
     AnalysisHistoryItem,
+    CalendarOut,
+    CareLogCreate,
+    CareLogCreatedOut,
+    CareLogOut,
     PlantCreate,
     PlantDetailOut,
     PlantListOut,
     PlantSummaryOut,
     PlantUpdate,
     ReminderOut,
+    UpcomingItem,
 )
 
 router = APIRouter(prefix="/api/v1/plants", tags=["Bitki"])
@@ -172,3 +178,71 @@ def delete_plant(
     plant.deleted_at = datetime.now(timezone.utc)
     db.commit()
     return Response(status_code=204)
+
+@router.post("/{plant_id}/care-logs", status_code=201, response_model=CareLogCreatedOut)
+def create_care_log(
+    plant_id: int,
+    payload: CareLogCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    plant = get_own_plant(db, plant_id, user.id)
+    performed_at = payload.performed_at or datetime.now(timezone.utc)
+
+    log = CareLog(plant_id=plant.id, care_type=payload.care_type, performed_at=performed_at, note=payload.note)
+    db.add(log)
+
+    reminder = db.scalar(
+        select(CareReminder).where(
+            CareReminder.plant_id == plant.id, CareReminder.care_type == payload.care_type
+        )
+    )
+    next_due = None
+    if reminder is not None:
+        next_due = performed_at.date() + timedelta(days=reminder.interval_days)
+        reminder.next_due_date = next_due
+
+    db.commit()
+    db.refresh(log)
+    return CareLogCreatedOut(id=log.id, care_type=log.care_type, next_due_date=next_due)
+
+
+@router.get("/{plant_id}/calendar", response_model=CalendarOut)
+def get_calendar(
+    plant_id: int,
+    month: str = Query(..., pattern=r"^\d{4}-(0[1-9]|1[0-2])$"),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    plant = get_own_plant(db, plant_id, user.id)
+
+    year = int(month[:4])
+    month_number = int(month[5:7])
+    month_start = date(year, month_number, 1)
+    month_end = date(year, month_number, calendar.monthrange(year, month_number)[1])
+    start_dt = datetime(year, month_number, 1, tzinfo=timezone.utc)
+    end_dt = datetime(year + month_number // 12, month_number % 12 + 1, 1, tzinfo=timezone.utc)
+
+    logs = db.scalars(
+        select(CareLog)
+        .where(CareLog.plant_id == plant.id, CareLog.performed_at >= start_dt, CareLog.performed_at < end_dt)
+        .order_by(CareLog.performed_at)
+    ).all()
+
+    reminders = db.scalars(
+        select(CareReminder).where(CareReminder.plant_id == plant.id, CareReminder.is_active.is_(True))
+    ).all()
+    upcoming = []
+    for reminder in reminders:
+        due = reminder.next_due_date
+        while due <= month_end:
+            if due >= month_start:
+                upcoming.append(UpcomingItem(care_type=reminder.care_type, due_date=due))
+            due += timedelta(days=reminder.interval_days)
+    upcoming.sort(key=lambda item: item.due_date)
+
+    return CalendarOut(
+        month=month,
+        logs=[CareLogOut.model_validate(log) for log in logs],
+        upcoming=upcoming,
+    )
