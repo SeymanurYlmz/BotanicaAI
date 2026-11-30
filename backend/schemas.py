@@ -97,3 +97,37 @@ class PlantSummaryOut(BaseModel):
     next_watering_date: date | None = None
     days_until_watering: int | None = None
     added_at: datetime
+
+class ReminderOut(BaseModel):
+    id: int
+    care_type: str
+    interval_days: int
+    next_due_date: date | None = None
+    is_active: bool
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AnalysisHistoryItem(BaseModel):
+    id: int
+    health_percent: int | None = None
+    analyzed_at: datetime | None = None
+
+
+class PlantDetailOut(PlantSummaryOut):
+    notes: str | None = None
+    latest_analysis: AnalysisOut | None = None
+    reminders: list[ReminderOut] = []
+    analysis_history: list[AnalysisHistoryItem] = []
+
+
+class PlantListOut(BaseModel):
+    page: int
+    limit: int
+    total: int
+    items: list[PlantSummaryOut]
+
+
+class PlantUpdate(BaseModel):
+    nickname: str | None = Field(default=None, max_length=100)
+    notes: str | None = None
+    species_id: int | None = None

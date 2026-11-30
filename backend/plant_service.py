@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from models import CareReminder, Plant, PlantAnalysis, PlantSpecies
 from rules import status_label
 from schemas import PlantSummaryOut
+from errors import AppError
 
 
 def build_plant_summary(db: Session, plant: Plant) -> PlantSummaryOut:
@@ -45,3 +46,9 @@ def build_plant_summary(db: Session, plant: Plant) -> PlantSummaryOut:
         days_until_watering=days_left,
         added_at=plant.added_at,
     )
+
+def get_own_plant(db: Session, plant_id: int, user_id: int) -> Plant:
+    plant = db.get(Plant, plant_id)
+    if plant is None or plant.user_id != user_id or plant.deleted_at is not None:
+        raise AppError(404, "NOT_FOUND", "Bitki bulunamadı.")
+    return plant
