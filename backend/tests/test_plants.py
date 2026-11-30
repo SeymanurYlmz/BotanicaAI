@@ -178,3 +178,28 @@ def test_reminder_update(client, new_user):
         json={"is_active": True},
         headers=new_user["headers"],
     ).status_code == 404
+
+def test_reanalysis_with_plant_id_adds_history(client, new_user):
+    plant_id = create_plant(client, new_user["headers"]).json()["id"]
+    response = client.post(
+        "/api/v1/analyses",
+        files={"photo": ("test.png", make_image(), "image/png")},
+        data={"plant_id": str(plant_id)},
+        headers=new_user["headers"],
+    )
+    assert response.status_code == 202
+    detail = client.get(f"/api/v1/plants/{plant_id}", headers=new_user["headers"]).json()
+    assert len(detail["analysis_history"]) == 2
+    if detail["species_id"] is not None:
+        assert detail["latest_analysis"]["species_id"] == detail["species_id"]
+
+
+def test_analysis_with_other_users_plant_returns_404(client, new_user):
+    plant_id = create_plant(client, new_user["headers"]).json()["id"]
+    response = client.post(
+        "/api/v1/analyses",
+        files={"photo": ("test.png", make_image(), "image/png")},
+        data={"plant_id": str(plant_id)},
+        headers=other_headers(client),
+    )
+    assert response.status_code == 404

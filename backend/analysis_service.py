@@ -13,6 +13,7 @@ from models import (
     PlantAnalysis,
     PlantSpecies,
     SpeciesCareTemplate,
+    Plant
 )
 from rules import build_summary, calculate_care_score, decide_recognition
 
@@ -58,10 +59,22 @@ def process_analysis(analysis_id: int) -> None:
             return
 
         species = None
-        if result["species_code"] is not None:
-            species = db.scalar(
-                select(PlantSpecies).where(PlantSpecies.species_code == result["species_code"])
-            )
+        known_species = None
+        if analysis.plant_id is not None:
+            plant = db.get(Plant, analysis.plant_id)
+            if plant is not None and plant.species_id is not None:
+                known_species = db.get(PlantSpecies, plant.species_id)
+
+        if known_species is not None:
+            species = known_species
+            status = "recognized"
+        else:
+            species = None
+            if result["species_code"] is not None:
+                species = db.scalar(
+                    select(PlantSpecies).where(PlantSpecies.species_code == result["species_code"])
+                )
+            status = decide_recognition(result["species_code"], result["species_confidence"], species)
 
         status = decide_recognition(result["species_code"], result["species_confidence"], species)
 
