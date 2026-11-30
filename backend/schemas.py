@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from datetime import datetime
+from datetime import date,datetime
 
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=1, max_length=100)
@@ -78,3 +78,22 @@ class AnalysisListOut(BaseModel):
     limit: int
     total: int
     items: list[AnalysisOut]
+
+class PlantCreate(BaseModel):
+    analysis_id: int
+    nickname: str | None = Field(default=None, max_length=100)
+    watering_interval_days: int | None = Field(default=None, ge=1)
+
+
+class PlantSummaryOut(BaseModel):
+    id: int
+    nickname: str | None = None
+    species: str | None = None
+    species_id: int | None = None
+    species_source: str | None = None
+    cover_photo_url: str | None = None
+    latest_health_percent: int | None = None
+    status_label: str | None = None
+    next_watering_date: date | None = None
+    days_until_watering: int | None = None
+    added_at: datetime
