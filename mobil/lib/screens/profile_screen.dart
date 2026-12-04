@@ -5,7 +5,6 @@ import '../core/api_exception.dart';
 import '../repositories/profile_repository.dart';
 import '../state/app_state.dart';
 
-/// FR-34 / FR-36: Profil bilgileri + bildirim tercihleri.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 

@@ -6,12 +6,6 @@ import '../config.dart';
 import 'api_exception.dart';
 import 'session.dart';
 
-/// Tum isteklerin tek gecis noktasi.
-///
-/// - Sozlesme 2.3: Access token her istekte `Authorization: Bearer ...` olarak eklenir.
-///   401 donerse `POST /auth/refresh` ile sessiz yenileme yapilip istek tekrarlanir.
-///   Refresh de gecersizse oturum temizlenir (AppState giris ekranina duser).
-/// - Sozlesme 2.5: Tum hatalar [ApiException] olarak normalize edilir.
 class ApiClient {
   final SessionManager session;
   late final Dio dio;
@@ -44,7 +38,6 @@ class ApiClient {
   Future<dynamic> delete(String path) =>
       _run(() => dio.delete(path, options: Options(headers: _headers())));
 
-  /// Sozlesme 4.4: Fotograf yukleme multipart/form-data ile yapilir.
   Future<dynamic> postMultipart(String path, FormData form) =>
       _run(() => dio.post(path, data: form, options: Options(headers: _headers())));
 
@@ -70,8 +63,6 @@ class ApiClient {
     }
   }
 
-  /// Sozlesme 2.3: Refresh token ile yeni access token alir.
-  /// Es zamanli birden fazla 401 icin tek refresh yapilir (deduplication).
   Future<String> refreshAccessToken() async {
     if (_refreshing) {
       final c = Completer<String>();
@@ -90,7 +81,6 @@ class ApiClient {
       );
       final access = res.data['access_token'] as String;
       final newRefresh = res.data['refresh_token'] as String? ?? refreshToken;
-      // Not: refresh istek govdesi openapi.yaml ile teyit edilmeli.
       await session.saveTokens(accessToken: access, refreshToken: newRefresh);
       for (final w in _refreshWaiters) {
         w.complete(access);

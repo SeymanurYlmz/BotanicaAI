@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/care_reminder.dart';
 
-/// status_label ('Iyi', 'Orta', 'Kotu' vb.) -> renk.
 class StatusChip extends StatelessWidget {
   final String? label;
   const StatusChip({super.key, this.label});

@@ -10,9 +10,6 @@ import '../models/plant_detail.dart';
 import '../state/app_state.dart';
 import '../widgets/status_chip.dart';
 
-/// FR-21: Bilgi / Bakim / Takvim sekmeleri + fotografli baslik.
-/// FR-26: "Suladim" -> POST /plants/{id}/care-logs, next_due_date yeniden hesaplanir.
-/// Sunucu yoksa ve id bir demo bitkiye aitse demo detay gosterilir.
 class PlantDetailScreen extends StatefulWidget {
   final int plantId;
   const PlantDetailScreen({super.key, required this.plantId});
@@ -46,7 +43,6 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
       if (mounted) _toast('Sulama kaydedildi. Sonraki: ${DateFormat('d MMM', 'tr_TR').format(result.nextDueDate)}');
     } on ApiException catch (e) {
       if (_demo) {
-        // Demo modda sulamayi yerel olarak kaydet
         setState(() => _nextWatering =
             DateTime.now().add(const Duration(days: 7)));
         if (mounted) _toast('Demo: sulama kaydedildi (yerel)');
@@ -129,7 +125,6 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
   }
 }
 
-/// Baslik fotografi: analiz fotografi yoksa demo gorsel, o da yoksa fallback.
 class _HeaderPhoto extends StatelessWidget {
   final String? url;
   const _HeaderPhoto({this.url});

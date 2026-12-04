@@ -1,4 +1,3 @@
-/// Sozlesme 4.7: GET /plants yanitindaki liste elemani.
 class PlantSummary {
   final int id;
   final String nickname;
@@ -36,7 +35,6 @@ class PlantSummary {
       );
 }
 
-/// Sozlesme 2.6: Liste yanitlari sayfalanir.
 class PagedResponse<T> {
   final List<T> items;
   final int page;

@@ -278,13 +278,18 @@ class _PlantGridCard extends StatelessWidget {
 String? demoAssetFor(String species) {
   final s = species.toLowerCase();
   if (s.contains('monstera')) return 'assets/images/monstera.jpg';
-  if (s.contains('sansevieria') || s.contains('kilic'))
+  if (s.contains('sansevieria') || s.contains('kilic') || s.contains('snake'))
     return 'assets/images/snake_plant.jpg';
   if (s.contains('ficus') || s.contains('incir'))
     return 'assets/images/fiddle_leaf.jpg';
   if (s.contains('aloe')) return 'assets/images/aloe_vera.jpg';
   if (s.contains('cactus') || s.contains('kaktus') || s.contains('cactaceae'))
     return 'assets/images/cactus.jpg';
+  if (s.contains('money') || s.contains('pothos') || s.contains('epipremnum') ||
+      s.contains('para'))
+    return 'assets/images/money_plant.jpg';
+  if (s.contains('spider') || s.contains('chlorophytum') || s.contains('kurdele'))
+    return 'assets/images/spider_plant.jpg';
   return null;
 }
 

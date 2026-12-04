@@ -4,8 +4,6 @@ import 'library_screen.dart';
 import 'environment_screen.dart';
 import 'profile_screen.dart';
 
-/// Sozlesme 2.3 (Ana Navigasyon): Bitkiler - Fotograf Cek - Profil.
-/// Tasarim: beyaz bar + ortada yukselik yesil kamera butonu.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -50,7 +48,6 @@ class HomeShellState extends State<HomeShell> {
                   selected: _index == 0,
                   onTap: () => setTab(0),
                 ),
-                // Orta kamera butonu (yukselik)
                 Transform.translate(
                   offset: const Offset(0, -14),
                   child: Material(

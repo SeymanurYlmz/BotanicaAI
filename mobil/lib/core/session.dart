@@ -4,8 +4,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../models/user.dart';
 
-/// Token + kullanici bilgisini guvenli saklama.
-/// Sifre/token gibi hassas alanlar hicbir yantta loglanmamali (Sozlesme 8.1).
 class SessionManager {
   static const _kAccess = 'access_token';
   static const _kRefresh = 'refresh_token';

@@ -1,15 +1,11 @@
 import 'care_recommendation.dart';
 
-/// Sozlesme 4.4 / 4.5:
-/// POST /analyses -> 202 {"id": 41, "status": "pending"}
-/// GET  /analyses/{id} -> status: pending | completed | failed
 enum AnalysisStatus { pending, completed, failed }
 
 class Analysis {
   final int id;
   final AnalysisStatus status;
 
-  // completed durumunda dolan alanlar:
   final String? photoUrl;      // photo_url
   final int? plantId;          // plant_id: null -> henuz takipte degil (BR-03)
   final String? detectedSpecies;
@@ -19,7 +15,6 @@ class Analysis {
   final CareRecommendation? care;
   final DateTime? analyzedAt;
 
-  // failed durumunda:
   final String? errorCode;
   final String? errorMessage;
 
@@ -52,7 +47,6 @@ class Analysis {
       status: AnalysisStatus.values.asNameMap()[rawStatus] ??
           AnalysisStatus.pending,
       photoUrl: j['photo_url'],
-      // Sozlesme 2.2: bos deger null doner, alan silinmez -> null-safe okuma sart.
       plantId: j['plant_id'] == null ? null : (j['plant_id'] as num).toInt(),
       detectedSpecies: j['detected_species'],
       healthPercent: (j['health_percent'] as num?)?.toInt(),

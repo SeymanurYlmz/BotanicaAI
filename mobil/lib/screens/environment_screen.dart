@@ -7,7 +7,6 @@ import '../state/analysis_flow_controller.dart';
 import '../state/app_state.dart';
 import 'photo_screen.dart';
 
-/// FR-08 / FR-09 / FR-10: AI hava/ortam kosullarini sorar; kullanici girip kaydeder.
 class EnvironmentScreen extends StatefulWidget {
   const EnvironmentScreen({super.key});
 
@@ -53,7 +52,6 @@ class _EnvironmentScreenState extends State<EnvironmentScreen> {
         notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       ));
       if (!mounted) return;
-      // Kaydedilen ortam id'si analiz istegine baglanir.
       context.read<AnalysisFlowController>().setEnvironment(saved.id!);
       Navigator.push(
         context,
@@ -61,7 +59,6 @@ class _EnvironmentScreenState extends State<EnvironmentScreen> {
       );
     } on ApiException catch (e) {
       if (e.code == 'NETWORK_ERROR') {
-        // Sunucu yok -> gecici demo ortam id'siyle devam et
         if (!mounted) return;
         context.read<AnalysisFlowController>().setEnvironment(999);
         Navigator.push(
