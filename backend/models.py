@@ -1,6 +1,6 @@
-from datetime import datetime, time
+from datetime import date,datetime, time
 from decimal import Decimal
-from sqlalchemy import Integer, SmallInteger
+from sqlalchemy import Integer, SmallInteger, Date
 from sqlalchemy.dialects.postgresql import JSONB
 
 from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Identity, Numeric, Text, Time, text
@@ -62,6 +62,7 @@ class PlantAnalysis(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    plant_id: Mapped[int | None] = mapped_column(ForeignKey("plants.id", ondelete="SET NULL"))
     environment_id: Mapped[int | None] = mapped_column(ForeignKey("environment_conditions.id", ondelete="SET NULL"))
     species_id: Mapped[int | None] = mapped_column(ForeignKey("plant_species.id", ondelete="SET NULL"))
     condition_id: Mapped[int | None] = mapped_column(BigInteger)
@@ -112,3 +113,37 @@ class SpeciesCareTemplate(Base):
     soil_type: Mapped[str | None] = mapped_column(Text)
     fertilizer_interval_days: Mapped[int | None] = mapped_column(Integer)
     extra_notes: Mapped[str | None] = mapped_column(Text)
+
+class Plant(Base):
+    __tablename__ = "plants"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    species_id: Mapped[int | None] = mapped_column(ForeignKey("plant_species.id", ondelete="SET NULL"))
+    species_source: Mapped[str | None] = mapped_column(Text, server_default="ai")
+    nickname: Mapped[str | None] = mapped_column(Text)
+    cover_photo_url: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("clock_timestamp()"))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CareReminder(Base):
+    __tablename__ = "care_reminders"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    plant_id: Mapped[int] = mapped_column(ForeignKey("plants.id", ondelete="CASCADE"))
+    care_type: Mapped[str] = mapped_column(Text)
+    interval_days: Mapped[int] = mapped_column(Integer)
+    next_due_date: Mapped[date] = mapped_column(Date)
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+
+
+class CareLog(Base):
+    __tablename__ = "care_logs"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    plant_id: Mapped[int] = mapped_column(ForeignKey("plants.id", ondelete="CASCADE"))
+    care_type: Mapped[str] = mapped_column(Text)
+    performed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("clock_timestamp()"))
+    note: Mapped[str | None] = mapped_column(Text)

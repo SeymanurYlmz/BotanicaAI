@@ -12,10 +12,19 @@ from database import get_db
 from dependencies import get_current_user
 from errors import AppError
 from models import CareRecommendation, EnvironmentCondition, PlantAnalysis, User
+from plant_service import get_own_plant
 from schemas import AnalysisErrorOut, AnalysisListOut, AnalysisOut, CareOut
+
 router = APIRouter(prefix="/api/v1/analyses", tags=["Analiz"])
 
 ALLOWED_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+
+ERROR_MESSAGES = {
+    "INVALID_IMAGE": "Fotoğraf işlenemedi.",
+    "AI_TIMEOUT": "Yapay zekâ servisi zamanında yanıt vermedi.",
+    "AI_INVALID_OUTPUT": "Yapay zekâ geçerli bir sonuç üretemedi.",
+    "AI_UNAVAILABLE": "Yapay zekâ servisine ulaşılamadı.",
+}
 
 
 @router.post("", status_code=202)
@@ -23,6 +32,7 @@ async def create_analysis(
     background_tasks: BackgroundTasks,
     photo: UploadFile = File(...),
     environment_id: int | None = Form(None),
+    plant_id: int | None = Form(None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -33,7 +43,8 @@ async def create_analysis(
         .where(PlantAnalysis.user_id == user.id, PlantAnalysis.created_at >= today_start)
     )
     if used_today >= settings.daily_analysis_limit:
-        raise AppError(429, "ANALYSIS_LIMIT_REACHED", "Günlük analiz hakkınız doldu.")    
+        raise AppError(429, "ANALYSIS_LIMIT_REACHED", "Günlük analiz hakkınız doldu.")
+
     extension = ALLOWED_TYPES.get(photo.content_type)
     if extension is None:
         raise AppError(422, "UNSUPPORTED_FILE_TYPE", "Yalnızca JPEG, PNG veya WebP yüklenebilir.")
@@ -47,6 +58,9 @@ async def create_analysis(
         if environment is None or environment.user_id != user.id:
             raise AppError(404, "NOT_FOUND", "Ortam bilgisi bulunamadı.")
 
+    if plant_id is not None:
+        get_own_plant(db, plant_id, user.id)
+
     upload_dir = Path(settings.upload_dir)
     upload_dir.mkdir(parents=True, exist_ok=True)
     file_name = uuid.uuid4().hex + extension
@@ -55,6 +69,7 @@ async def create_analysis(
     analysis = PlantAnalysis(
         user_id=user.id,
         environment_id=environment_id,
+        plant_id=plant_id,
         photo_url=f"/uploads/{file_name}",
     )
     db.add(analysis)
@@ -63,13 +78,6 @@ async def create_analysis(
 
     background_tasks.add_task(process_analysis, analysis.id)
     return {"id": analysis.id, "status": analysis.status}
-
-ERROR_MESSAGES = {
-    "INVALID_IMAGE": "Fotoğraf işlenemedi.",
-    "AI_TIMEOUT": "Yapay zekâ servisi zamanında yanıt vermedi.",
-    "AI_INVALID_OUTPUT": "Yapay zekâ geçerli bir sonuç üretemedi.",
-    "AI_UNAVAILABLE": "Yapay zekâ servisine ulaşılamadı.",
-}
 
 
 def build_analysis_out(analysis: PlantAnalysis, care: CareRecommendation | None) -> AnalysisOut:

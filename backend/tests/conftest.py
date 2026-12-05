@@ -41,3 +41,12 @@ def cleanup_test_users():
         db.commit()
     finally:
         db.close()
+
+import pytest
+
+from config import settings
+
+
+@pytest.fixture(autouse=True)
+def use_mock_ai(monkeypatch):
+    monkeypatch.setattr(settings, "ai_service_url", None)

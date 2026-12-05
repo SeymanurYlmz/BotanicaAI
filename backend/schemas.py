@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from datetime import datetime
+from datetime import date,datetime
+from typing import Literal
 
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=1, max_length=100)
@@ -78,3 +79,91 @@ class AnalysisListOut(BaseModel):
     limit: int
     total: int
     items: list[AnalysisOut]
+
+class PlantCreate(BaseModel):
+    analysis_id: int
+    nickname: str | None = Field(default=None, max_length=100)
+    watering_interval_days: int | None = Field(default=None, ge=1)
+
+
+class PlantSummaryOut(BaseModel):
+    id: int
+    nickname: str | None = None
+    species: str | None = None
+    species_id: int | None = None
+    species_source: str | None = None
+    cover_photo_url: str | None = None
+    latest_health_percent: int | None = None
+    status_label: str | None = None
+    next_watering_date: date | None = None
+    days_until_watering: int | None = None
+    added_at: datetime
+
+class ReminderOut(BaseModel):
+    id: int
+    care_type: str
+    interval_days: int
+    next_due_date: date | None = None
+    is_active: bool
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AnalysisHistoryItem(BaseModel):
+    id: int
+    health_percent: int | None = None
+    analyzed_at: datetime | None = None
+
+
+class PlantDetailOut(PlantSummaryOut):
+    notes: str | None = None
+    latest_analysis: AnalysisOut | None = None
+    reminders: list[ReminderOut] = []
+    analysis_history: list[AnalysisHistoryItem] = []
+
+
+class PlantListOut(BaseModel):
+    page: int
+    limit: int
+    total: int
+    items: list[PlantSummaryOut]
+
+
+class PlantUpdate(BaseModel):
+    nickname: str | None = Field(default=None, max_length=100)
+    notes: str | None = None
+    species_id: int | None = None
+
+class CareLogCreate(BaseModel):
+    care_type: Literal["watering", "fertilizing"]
+    performed_at: datetime | None = None
+    note: str | None = None
+
+
+class CareLogCreatedOut(BaseModel):
+    id: int
+    care_type: str
+    next_due_date: date | None = None
+
+
+class CareLogOut(BaseModel):
+    id: int
+    care_type: str
+    performed_at: datetime
+    note: str | None = None
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UpcomingItem(BaseModel):
+    care_type: str
+    due_date: date
+
+
+class CalendarOut(BaseModel):
+    month: str
+    logs: list[CareLogOut]
+    upcoming: list[UpcomingItem]
+
+
+class ReminderUpdate(BaseModel):
+    is_active: bool | None = None
+    interval_days: int | None = Field(default=None, ge=1)

@@ -14,6 +14,6 @@ class Settings(BaseSettings):
     ai_service_url: str | None = None
     ai_timeout_seconds: int = 25
     model_config = SettingsConfigDict(env_file=".env")
-
-
+    default_watering_interval_days: int = 7
+    
 settings = Settings()

@@ -3,13 +3,13 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-
 import ai_client
 from config import settings
 from database import SessionLocal
 from models import (
     CareRecommendation,
     EnvironmentCondition,
+    Plant,
     PlantAnalysis,
     PlantSpecies,
     SpeciesCareTemplate,
@@ -50,20 +50,33 @@ def process_analysis(analysis_id: int) -> None:
         if analysis is None:
             return
 
+        known_species = None
+        if analysis.plant_id is not None:
+            plant = db.get(Plant, analysis.plant_id)
+            if plant is not None and plant.species_id is not None:
+                known_species = db.get(PlantSpecies, plant.species_id)
+
         photo_path = str(Path(settings.upload_dir) / Path(analysis.photo_url).name)
+        known_species_code = known_species.species_code if known_species is not None else None
         try:
-            result = ai_client.analyze_photo(photo_path)
+            result = ai_client.analyze_photo(photo_path, known_species_code)
+        except ai_client.AIError as error:
+            mark_failed(db, analysis_id, error.code)
+            return
         except Exception:
             mark_failed(db, analysis_id, "AI_UNAVAILABLE")
             return
 
-        species = None
-        if result["species_code"] is not None:
-            species = db.scalar(
-                select(PlantSpecies).where(PlantSpecies.species_code == result["species_code"])
-            )
-
-        status = decide_recognition(result["species_code"], result["species_confidence"], species)
+        if known_species is not None:
+            species = known_species
+            status = "recognized"
+        else:
+            species = None
+            if result["species_code"] is not None:
+                species = db.scalar(
+                    select(PlantSpecies).where(PlantSpecies.species_code == result["species_code"])
+                )
+            status = decide_recognition(result["species_code"], result["species_confidence"], species)
 
         analysis.recognition_status = status
         analysis.species_confidence = result["species_confidence"]
@@ -96,5 +109,3 @@ def process_analysis(analysis_id: int) -> None:
         mark_failed(db, analysis_id, "AI_INVALID_OUTPUT")
     finally:
         db.close()
-
-
