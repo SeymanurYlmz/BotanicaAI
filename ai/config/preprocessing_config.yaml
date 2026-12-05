@@ -1,0 +1,159 @@
+# =============================================================================
+# BotanicAI - Indoor Plant Disease preprocessing configuration
+# -----------------------------------------------------------------------------
+# All paths are relative to the project root (folder containing this config/).
+# The ORIGINAL dataset is treated as READ-ONLY. Every stage writes its outputs
+# to separate folders (dataset/processed, analysis, reports).
+# =============================================================================
+
+project:
+  name: BotanicAI
+  seed: 42
+  num_workers: 6            # worker processes for the heavy image-scan stage
+
+paths:
+  original_dataset: "Indoor Plant Disease.v1i.folder"
+  processed_dataset: "dataset/processed"
+  analysis_dir: "analysis"
+  visualizations_dir: "analysis/visualizations"
+  cache_dir: "analysis/cache"
+  reports_dir: "reports"
+  config_dir: "config"
+
+dataset:
+  # Determined by inspecting the Roboflow export (README.roboflow.txt says
+  # "annotated in folder format"): <split>/<class_name>/<image>.jpg
+  format: classification_folder
+  source: "Roboflow Universe - seyda-okcu/indoor-plant-disease-enf2y (v1, CC BY 4.0)"
+  splits: [train, valid, test]
+  image_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"]
+  expected_num_classes: 16
+  # Roboflow appends ".rf.<hash>" to every exported file. The part before
+  # ".rf." identifies the SOURCE image; Roboflow augmented copies share it.
+  roboflow_stem_separator: ".rf."
+  # Plant species prefixes observed in the class folder names (used to build
+  # species-level codes; NOT used to change any label).
+  species_prefixes:
+    Aloe: aloe
+    Cactus: cactus
+    Money_Plant: money_plant
+    Snake_Plant: snake_plant
+    Spider_Plant: spider_plant
+
+quality:
+  min_resolution: 64            # min(width, height) below this -> low_resolution
+  blur_laplacian_threshold: 20.0 # variance of Laplacian below this -> blurry
+  dark_threshold: 40.0           # mean luminance (0-255) below -> too_dark
+  bright_threshold: 220.0        # mean luminance (0-255) above -> too_bright
+  low_contrast_threshold: 20.0   # RMS contrast (gray std) below -> low_contrast
+  near_uniform_threshold: 3.0    # gray std below -> image carries no information
+
+duplicates:
+  phash_threshold: 6         # Hamming distance (64-bit pHash) -> near duplicate
+  similar_threshold: 10      # Hamming distance reported as "similar" (review only)
+  check_dihedral: true       # also compare flipped / 90-degree rotated versions
+  verify_min_correlation: 0.90  # thumbnail correlation needed to CONFIRM a pHash match
+
+cleaning:
+  remove_corrupted: true
+  remove_exact_duplicates: true      # same bytes / same pixels, same class -> keep one
+  remove_cross_class_duplicates: true # same image in 2+ classes -> label conflict, exclude all
+  remove_near_uniform: true
+  remove_low_quality: false          # blurry/dark/bright/low-contrast are only REPORTED
+  remove_near_duplicates: false      # near duplicates are kept but grouped (no leakage)
+
+suspicious:
+  enabled: true
+  cv_folds: 5
+  # flag an image when the out-of-fold probability of its own label is below
+  # `max_label_prob` AND another class gets at least `min_other_prob`.
+  max_label_prob: 0.10
+  min_other_prob: 0.70
+
+split:
+  ratios: {train: 0.70, valid: 0.15, test: 0.15}
+  resplit: auto          # auto | always | never
+  ratio_tolerance: 0.03  # auto mode: resplit if any split deviates more than this
+  min_per_split: 1       # try to give every class at least this many images per split
+
+image_processing:
+  target_size: [224, 224]     # (height, width)
+  resize_mode: letterbox      # letterbox (keep aspect ratio + pad) | stretch | center_crop
+  pad_color: [0, 0, 0]
+  alpha_background: [255, 255, 255]   # RGBA images are composited on this colour
+  interpolation_down: area
+  interpolation_up: cubic
+  output_extension: ".jpg"
+  jpeg_quality: 95
+  # If a source image is already a 224x224 RGB JPEG nothing has to change; its
+  # bytes are copied verbatim (no lossy re-encoding).
+  copy_if_unchanged: true
+
+normalization:
+  # Applied ON THE FLY at training time (stored images stay uint8 0-255).
+  # none      -> uint8 0-255
+  # zero_one  -> float32 / 255
+  # imagenet  -> (x/255 - imagenet_mean) / imagenet_std  (pre-trained CNNs)
+  # dataset   -> (x/255 - train_mean) / train_std (computed on processed train set)
+  # custom    -> (x/255 - custom_mean) / custom_std
+  method: imagenet
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+  custom_mean: [0.5, 0.5, 0.5]
+  custom_std: [0.5, 0.5, 0.5]
+
+augmentation:
+  # Applied ONLY to the training split, on the fly. valid/test are never augmented.
+  enabled: true
+  horizontal_flip: {enabled: true, p: 0.5}
+  # Leaf close-ups have no canonical "up"; Roboflow images are already rotated.
+  # Kept mild because whole-plant shots (snake plant) do have an orientation.
+  vertical_flip: {enabled: true, p: 0.2}
+  rotation: {enabled: true, limit: 20, p: 0.5}
+  zoom: {enabled: true, scale: [0.90, 1.10], p: 0.4}
+  random_resized_crop: {enabled: true, scale: [0.80, 1.0], ratio: [0.90, 1.11], p: 0.4}
+  brightness_contrast: {enabled: true, brightness_limit: 0.15, contrast_limit: 0.15, p: 0.5}
+  # Hue is kept very small: colour (yellowing, rust, sunburn) is diagnostic.
+  color_jitter: {enabled: true, hue: 0.02, saturation: 0.10, p: 0.3}
+  examples_per_class: 5
+
+visualization:
+  dpi: 150
+  samples_per_class_grid: 1
+  comparison_classes: all
+
+api_contract:
+  # Aligned with BotanicaAI Requirements v1.2 & API Contract Guide v1.2
+  contract_version: "1.2"
+  model_version: "1.0.0"
+  # AI service NEVER applies confidence threshold (BR-15); backend owns it.
+  apply_threshold_in_ai: false
+  reserved_codes: ["not_a_plant", "unknown_plant"]
+  error_codes: ["INVALID_IMAGE", "AI_TIMEOUT", "AI_INVALID_OUTPUT", "AI_UNAVAILABLE"]
+  # 5 supported species (plant_species table), keeping all 16 disease/health sub-classes
+  species_metadata:
+    aloe:
+      name_tr: "Aloe Vera"
+      name_en: "Aloe"
+      scientific_name: "Aloe barbadensis miller"
+      description: "Etli yapraklı, kuraklığa dayanıklı yaygın iç mekân sukulent bitkisi."
+    cactus:
+      name_tr: "Kaktüs"
+      name_en: "Cactus"
+      scientific_name: "Cactaceae spp."
+      description: "Düşük su ihtiyacına sahip, bol ışık seven dikenli sukulent bitki ailesi."
+    money_plant:
+      name_tr: "Para Çiçeği (Salon Sarmaşığı)"
+      name_en: "Money Plant (Pothos)"
+      scientific_name: "Epipremnum aureum"
+      description: "Kalp biçimli yapraklarıyla bilinen, bakımı kolay iç mekân sarmaşık bitkisi."
+    snake_plant:
+      name_tr: "Paşa Kılıcı"
+      name_en: "Snake Plant"
+      scientific_name: "Dracaena trifasciata"
+      description: "Dik, şerit biçimli yapraklara sahip, düşük ışığa dayanıklı iç mekân bitkisi."
+    spider_plant:
+      name_tr: "Kurdele Çiçeği"
+      name_en: "Spider Plant"
+      scientific_name: "Chlorophytum comosum"
+      description: "Uzun kavisli yaprakları ve yavru sürgünleriyle bilinen hava temizleyici ev bitkisi."

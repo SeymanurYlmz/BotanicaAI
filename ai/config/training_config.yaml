@@ -1,0 +1,75 @@
+# =============================================================================
+# BotanicAI - ResNet50 Training Configuration (2 Controlled Imbalance Experiments)
+# -----------------------------------------------------------------------------
+# Experiment 1 (weighted_ce):
+#   - Weighted CrossEntropyLoss using analysis/class_weights.json
+#   - Standard random shuffle DataLoader (NO WeightedRandomSampler)
+# Experiment 2 (weighted_sampler):
+#   - WeightedRandomSampler (inverse class frequency)
+#   - Standard unweighted CrossEntropyLoss (NO class weights in loss)
+#
+# CRITICAL INTEGRITY RULES:
+# * Augmentation is applied ONLY to train; valid & test NEVER use augmentation.
+# * Both experiments evaluate on the exact same leak-free valid & test splits.
+# * Best checkpoint selected by validation Macro-F1 (imbalance-aware metric).
+# =============================================================================
+
+seed: 42
+model_name: resnet50
+pretrained: true
+num_classes: 16
+model_version: "1.0.0"
+
+paths:
+  preprocessing_config: "config/preprocessing_config.yaml"
+  processed_dataset: "dataset/processed"
+  class_mapping: "config/class_mapping.json"
+  class_weights: "analysis/class_weights.json"
+  normalization_stats: "config/normalization_stats.json"
+  output_dir: "models/resnet50_experiments"
+  reports_dir: "reports"
+
+data:
+  image_size: [224, 224]
+  # Pretrained ResNet50 expects ImageNet mean/std normalization
+  normalization_method: imagenet
+  batch_size: 32
+  num_workers: 4
+  pin_memory: true
+
+training:
+  # Phase 1: train classification head while freezing conv backbone (warmup)
+  warmup_epochs: 3
+  warmup_lr: 0.001
+  # Phase 2: unfreeze layer3, layer4, fc (or all layers) for fine-tuning
+  finetune_epochs: 17
+  finetune_lr: 0.0001
+  backbone_lr_multiplier: 0.1
+  weight_decay: 0.0001
+  label_smoothing: 0.0   # kept 0.0 for clean comparison between weighted CE & sampler
+  dropout: 0.3
+  early_stopping_patience: 6
+  selection_metric: macro_f1
+  use_amp: true          # automatic mixed precision when CUDA is available
+
+experiments:
+  exp1_weighted_ce:
+    description: "ResNet50 + Weighted CrossEntropyLoss (class_weights.json) + standard shuffle"
+    use_class_weights_loss: true
+    use_weighted_sampler: false
+    # Optional cap to prevent extreme gradient spikes (null = raw class_weights.json)
+    max_class_weight: null
+
+  exp2_weighted_sampler:
+    description: "ResNet50 + WeightedRandomSampler + standard unweighted CrossEntropyLoss"
+    use_class_weights_loss: false
+    use_weighted_sampler: true
+    # Samples drawn per epoch (null = len(train_dataset))
+    sampler_num_samples: null
+
+evaluation:
+  # Minority classes (< 500 total images: all non-Aloe classes) highlighted separately
+  minority_threshold_total: 500
+  save_confusion_matrix: true
+  save_per_class_csv: true
+  verify_api_contract_v1_2: true
