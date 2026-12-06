@@ -1,0 +1,315 @@
+{
+  "contract_name": "BotanicaAI AI Service Internal Contract",
+  "contract_version": "1.2",
+  "model_version": "1.0.0",
+  "model_training_mode": "16_class_fine_grained_disease_classification",
+  "num_supported_species": 5,
+  "num_model_classes": 16,
+  "supported_species_codes": [
+    "aloe",
+    "cactus",
+    "money_plant",
+    "snake_plant",
+    "spider_plant"
+  ],
+  "reserved_codes": [
+    "not_a_plant",
+    "unknown_plant"
+  ],
+  "ai_error_codes": [
+    "INVALID_IMAGE",
+    "AI_TIMEOUT",
+    "AI_INVALID_OUTPUT",
+    "AI_UNAVAILABLE"
+  ],
+  "rules": {
+    "BR-14": "Backend maps AI output using species_code -> plant_species.species_code; ai_class_index is verification-only.",
+    "BR-15": "AI service NEVER applies SPECIES_CONFIDENCE_THRESHOLD; returns raw species_confidence in [0, 1].",
+    "BR-16": "not_a_plant and unknown_plant are reserved codes, NOT plant_species rows.",
+    "FR-18_BR-12": "When known_species_id is passed, AI skips species fields and returns health_percent using known species classes.",
+    "FR-38_BR-02": "health_percent is an integer 0-100 (null if not_a_plant), derived from visual leaf state only (independent of environment)."
+  },
+  "dataset_coverage_note": "Current training dataset covers the 5 supported species across 16 fine-grained disease/health classes. It does NOT include 'not_a_plant' or 'unknown_plant' negative samples yet; until OOD/negative data is added, unsupported species detection relies on backend SPECIES_CONFIDENCE_THRESHOLD.",
+  "health_percent_formula": "round(100 * P(species_healthy) / sum_{c in species} P(c))",
+  "plant_species_seed": [
+    {
+      "species_code": "aloe",
+      "ai_class_index": 0,
+      "name_tr": "Aloe Vera",
+      "name_en": "Aloe",
+      "scientific_name": "Aloe barbadensis miller",
+      "description": "Etli yapraklı, kuraklığa dayanıklı yaygın iç mekân sukulent bitkisi.",
+      "healthy_class_id": 1,
+      "healthy_class_code": "aloe_healthy",
+      "disease_class_ids": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "disease_class_codes": [
+        "aloe_anthracnose",
+        "aloe_leaf_spot",
+        "aloe_rust",
+        "aloe_sunburn"
+      ]
+    },
+    {
+      "species_code": "cactus",
+      "ai_class_index": 1,
+      "name_tr": "Kaktüs",
+      "name_en": "Cactus",
+      "scientific_name": "Cactaceae spp.",
+      "description": "Düşük su ihtiyacına sahip, bol ışık seven dikenli sukulent bitki ailesi.",
+      "healthy_class_id": 6,
+      "healthy_class_code": "cactus_healthy",
+      "disease_class_ids": [
+        5
+      ],
+      "disease_class_codes": [
+        "cactus_dactylopius_opuntia"
+      ]
+    },
+    {
+      "species_code": "money_plant",
+      "ai_class_index": 2,
+      "name_tr": "Para Çiçeği (Salon Sarmaşığı)",
+      "name_en": "Money Plant (Pothos)",
+      "scientific_name": "Epipremnum aureum",
+      "description": "Kalp biçimli yapraklarıyla bilinen, bakımı kolay iç mekân sarmaşık bitkisi.",
+      "healthy_class_id": 8,
+      "healthy_class_code": "money_plant_healthy",
+      "disease_class_ids": [
+        7,
+        9
+      ],
+      "disease_class_codes": [
+        "money_plant_bacterial_wilt_disease",
+        "money_plant_manganese_toxicity"
+      ]
+    },
+    {
+      "species_code": "snake_plant",
+      "ai_class_index": 3,
+      "name_tr": "Paşa Kılıcı",
+      "name_en": "Snake Plant",
+      "scientific_name": "Dracaena trifasciata",
+      "description": "Dik, şerit biçimli yapraklara sahip, düşük ışığa dayanıklı iç mekân bitkisi.",
+      "healthy_class_id": 11,
+      "healthy_class_code": "snake_plant_healthy",
+      "disease_class_ids": [
+        10,
+        12
+      ],
+      "disease_class_codes": [
+        "snake_plant_anthracnose",
+        "snake_plant_leaf_withering"
+      ]
+    },
+    {
+      "species_code": "spider_plant",
+      "ai_class_index": 4,
+      "name_tr": "Kurdele Çiçeği",
+      "name_en": "Spider Plant",
+      "scientific_name": "Chlorophytum comosum",
+      "description": "Uzun kavisli yaprakları ve yavru sürgünleriyle bilinen hava temizleyici ev bitkisi.",
+      "healthy_class_id": 14,
+      "healthy_class_code": "spider_plant_healthy",
+      "disease_class_ids": [
+        13,
+        15
+      ],
+      "disease_class_codes": [
+        "spider_plant_fungal_leaf_spot",
+        "spider_plant_leaf_tip_necrosis"
+      ]
+    }
+  ],
+  "model_classes_16": [
+    {
+      "class_id": 0,
+      "class_code": "aloe_anthracnose",
+      "original_name": "Aloe_Anthracnose",
+      "species_code": "aloe",
+      "species_index": 0,
+      "condition_code": "anthracnose",
+      "is_healthy": false
+    },
+    {
+      "class_id": 1,
+      "class_code": "aloe_healthy",
+      "original_name": "Aloe_Healthy",
+      "species_code": "aloe",
+      "species_index": 0,
+      "condition_code": "healthy",
+      "is_healthy": true
+    },
+    {
+      "class_id": 2,
+      "class_code": "aloe_leaf_spot",
+      "original_name": "Aloe_LeafSpot",
+      "species_code": "aloe",
+      "species_index": 0,
+      "condition_code": "leaf_spot",
+      "is_healthy": false
+    },
+    {
+      "class_id": 3,
+      "class_code": "aloe_rust",
+      "original_name": "Aloe_Rust",
+      "species_code": "aloe",
+      "species_index": 0,
+      "condition_code": "rust",
+      "is_healthy": false
+    },
+    {
+      "class_id": 4,
+      "class_code": "aloe_sunburn",
+      "original_name": "Aloe_Sunburn",
+      "species_code": "aloe",
+      "species_index": 0,
+      "condition_code": "sunburn",
+      "is_healthy": false
+    },
+    {
+      "class_id": 5,
+      "class_code": "cactus_dactylopius_opuntia",
+      "original_name": "Cactus_Dactylopius_Opuntia",
+      "species_code": "cactus",
+      "species_index": 1,
+      "condition_code": "dactylopius_opuntia",
+      "is_healthy": false
+    },
+    {
+      "class_id": 6,
+      "class_code": "cactus_healthy",
+      "original_name": "Cactus_Healthy",
+      "species_code": "cactus",
+      "species_index": 1,
+      "condition_code": "healthy",
+      "is_healthy": true
+    },
+    {
+      "class_id": 7,
+      "class_code": "money_plant_bacterial_wilt_disease",
+      "original_name": "Money_Plant_Bacterial_wilt_disease",
+      "species_code": "money_plant",
+      "species_index": 2,
+      "condition_code": "bacterial_wilt_disease",
+      "is_healthy": false
+    },
+    {
+      "class_id": 8,
+      "class_code": "money_plant_healthy",
+      "original_name": "Money_Plant_Healthy",
+      "species_code": "money_plant",
+      "species_index": 2,
+      "condition_code": "healthy",
+      "is_healthy": true
+    },
+    {
+      "class_id": 9,
+      "class_code": "money_plant_manganese_toxicity",
+      "original_name": "Money_Plant_Manganese_Toxicity",
+      "species_code": "money_plant",
+      "species_index": 2,
+      "condition_code": "manganese_toxicity",
+      "is_healthy": false
+    },
+    {
+      "class_id": 10,
+      "class_code": "snake_plant_anthracnose",
+      "original_name": "Snake_Plant_Anthracnose",
+      "species_code": "snake_plant",
+      "species_index": 3,
+      "condition_code": "anthracnose",
+      "is_healthy": false
+    },
+    {
+      "class_id": 11,
+      "class_code": "snake_plant_healthy",
+      "original_name": "Snake_Plant_Healthy",
+      "species_code": "snake_plant",
+      "species_index": 3,
+      "condition_code": "healthy",
+      "is_healthy": true
+    },
+    {
+      "class_id": 12,
+      "class_code": "snake_plant_leaf_withering",
+      "original_name": "Snake_Plant_Leaf_Withering",
+      "species_code": "snake_plant",
+      "species_index": 3,
+      "condition_code": "leaf_withering",
+      "is_healthy": false
+    },
+    {
+      "class_id": 13,
+      "class_code": "spider_plant_fungal_leaf_spot",
+      "original_name": "Spider_Plant_Fungal_leaf_spot",
+      "species_code": "spider_plant",
+      "species_index": 4,
+      "condition_code": "fungal_leaf_spot",
+      "is_healthy": false
+    },
+    {
+      "class_id": 14,
+      "class_code": "spider_plant_healthy",
+      "original_name": "Spider_Plant_Healthy",
+      "species_code": "spider_plant",
+      "species_index": 4,
+      "condition_code": "healthy",
+      "is_healthy": true
+    },
+    {
+      "class_id": 15,
+      "class_code": "spider_plant_leaf_tip_necrosis",
+      "original_name": "Spider_Plant_Leaf_Tip_Necrosis",
+      "species_code": "spider_plant",
+      "species_index": 4,
+      "condition_code": "leaf_tip_necrosis",
+      "is_healthy": false
+    }
+  ],
+  "response_schema_example": {
+    "normal_analysis": {
+      "species_code": "aloe",
+      "ai_class_index": 0,
+      "species_confidence": 0.9421,
+      "health_percent": 18,
+      "model_version": "1.0.0",
+      "probabilities": {
+        "species": {
+          "aloe": 0.9421,
+          "cactus": 0.0124,
+          "money_plant": 0.0155,
+          "snake_plant": 0.018,
+          "spider_plant": 0.012
+        },
+        "classes": {
+          "aloe_leaf_spot": 0.72,
+          "aloe_healthy": 0.17,
+          "...": "..."
+        },
+        "predicted_class_id": 2,
+        "predicted_class_code": "aloe_leaf_spot",
+        "predicted_condition_code": "leaf_spot",
+        "predicted_class_confidence": 0.72
+      }
+    },
+    "known_species_reanalysis": {
+      "health_percent": 86,
+      "model_version": "1.0.0",
+      "probabilities": {
+        "known_species_code": "snake_plant",
+        "species_classes": {
+          "snake_plant_anthracnose": 0.09,
+          "snake_plant_healthy": 0.86,
+          "snake_plant_leaf_withering": 0.05
+        },
+        "predicted_class_code": "snake_plant_healthy",
+        "predicted_condition_code": "healthy"
+      }
+    }
+  }
+}

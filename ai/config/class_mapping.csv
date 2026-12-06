@@ -1,0 +1,17 @@
+id,code,original_name,species_original,species_code,condition_original,condition_code,is_healthy,display_name,species_index,species_name_tr,species_name_en,scientific_name
+0,aloe_anthracnose,Aloe_Anthracnose,Aloe,aloe,Anthracnose,anthracnose,False,Aloe Anthracnose,0,Aloe Vera,Aloe,Aloe barbadensis miller
+1,aloe_healthy,Aloe_Healthy,Aloe,aloe,Healthy,healthy,True,Aloe Healthy,0,Aloe Vera,Aloe,Aloe barbadensis miller
+2,aloe_leaf_spot,Aloe_LeafSpot,Aloe,aloe,LeafSpot,leaf_spot,False,Aloe LeafSpot,0,Aloe Vera,Aloe,Aloe barbadensis miller
+3,aloe_rust,Aloe_Rust,Aloe,aloe,Rust,rust,False,Aloe Rust,0,Aloe Vera,Aloe,Aloe barbadensis miller
+4,aloe_sunburn,Aloe_Sunburn,Aloe,aloe,Sunburn,sunburn,False,Aloe Sunburn,0,Aloe Vera,Aloe,Aloe barbadensis miller
+5,cactus_dactylopius_opuntia,Cactus_Dactylopius_Opuntia,Cactus,cactus,Dactylopius_Opuntia,dactylopius_opuntia,False,Cactus Dactylopius Opuntia,1,Kaktüs,Cactus,Cactaceae spp.
+6,cactus_healthy,Cactus_Healthy,Cactus,cactus,Healthy,healthy,True,Cactus Healthy,1,Kaktüs,Cactus,Cactaceae spp.
+7,money_plant_bacterial_wilt_disease,Money_Plant_Bacterial_wilt_disease,Money_Plant,money_plant,Bacterial_wilt_disease,bacterial_wilt_disease,False,Money Plant Bacterial wilt disease,2,Para Çiçeği (Salon Sarmaşığı),Money Plant (Pothos),Epipremnum aureum
+8,money_plant_healthy,Money_Plant_Healthy,Money_Plant,money_plant,Healthy,healthy,True,Money Plant Healthy,2,Para Çiçeği (Salon Sarmaşığı),Money Plant (Pothos),Epipremnum aureum
+9,money_plant_manganese_toxicity,Money_Plant_Manganese_Toxicity,Money_Plant,money_plant,Manganese_Toxicity,manganese_toxicity,False,Money Plant Manganese Toxicity,2,Para Çiçeği (Salon Sarmaşığı),Money Plant (Pothos),Epipremnum aureum
+10,snake_plant_anthracnose,Snake_Plant_Anthracnose,Snake_Plant,snake_plant,Anthracnose,anthracnose,False,Snake Plant Anthracnose,3,Paşa Kılıcı,Snake Plant,Dracaena trifasciata
+11,snake_plant_healthy,Snake_Plant_Healthy,Snake_Plant,snake_plant,Healthy,healthy,True,Snake Plant Healthy,3,Paşa Kılıcı,Snake Plant,Dracaena trifasciata
+12,snake_plant_leaf_withering,Snake_Plant_Leaf_Withering,Snake_Plant,snake_plant,Leaf_Withering,leaf_withering,False,Snake Plant Leaf Withering,3,Paşa Kılıcı,Snake Plant,Dracaena trifasciata
+13,spider_plant_fungal_leaf_spot,Spider_Plant_Fungal_leaf_spot,Spider_Plant,spider_plant,Fungal_leaf_spot,fungal_leaf_spot,False,Spider Plant Fungal leaf spot,4,Kurdele Çiçeği,Spider Plant,Chlorophytum comosum
+14,spider_plant_healthy,Spider_Plant_Healthy,Spider_Plant,spider_plant,Healthy,healthy,True,Spider Plant Healthy,4,Kurdele Çiçeği,Spider Plant,Chlorophytum comosum
+15,spider_plant_leaf_tip_necrosis,Spider_Plant_Leaf_Tip_Necrosis,Spider_Plant,spider_plant,Leaf_Tip_Necrosis,leaf_tip_necrosis,False,Spider Plant Leaf Tip Necrosis,4,Kurdele Çiçeği,Spider Plant,Chlorophytum comosum
