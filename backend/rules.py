@@ -50,4 +50,15 @@ def build_summary(recognition_status, species_name, health_percent, care_score) 
             text += " Ortam bu bitki için uygun değil."
     return text
 
+def status_label(health_percent):
+    if health_percent is None:
+        return None
+    if health_percent >= 80:
+        return "Çok iyi"
+    if health_percent >= 60:
+        return "İyi"
+    if health_percent >= 40:
+        return "Dikkat"
+    return "Kötü"
+
      

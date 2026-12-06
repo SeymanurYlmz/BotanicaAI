@@ -1,0 +1,36 @@
+INSERT INTO plant_facts (title, content, category, species_id, language)
+SELECT v.title, v.content, v.category, s.id, 'tr'
+FROM (VALUES
+    ('Aloe’nin 3.500 yıllık geçmişi', 'Aloe’nin insanlarla ilişkisi çok eskidir. Yaklaşık 3.500 yıllık Ebers Papirüsü’nde aloe’den söz edildiği bilinir; Antik Yunan ve Roma’da da şifa amacıyla kullanılmıştır.', 'tarihçe', 'aloe'),
+    ('Aloe bir kaktüs değildir', 'Aloe, Afrika ve Arap Yarımadası kökenli bir sukulenttir. Kaktüsler ise neredeyse tamamen Amerika kıtasına özgüdür. İkisi de suyu dokularında depolayarak kuraklığa uyum sağlamıştır.', 'bilim', 'aloe'),
+    ('Kaktüs dikenleri aslında yapraktır', 'Kaktüslerin dikenleri değişikliğe uğramış yapraklardır. Suyun buharlaşmasını azaltır, bitkiye gölge yapar ve hayvanlardan korur. Fotosentez ise çoğunlukla yeşil gövdede yapılır.', 'bilim', 'cactus'),
+    ('Dev saguaro kaktüsü', 'Sonora Çölü’nün simgesi saguaro kaktüsü 12 metreyi aşabilir ve 150 yıldan uzun yaşayabilir. İlk kolunu çoğu zaman 50-75 yaşları arasında çıkarır.', 'ilginç', 'cactus'),
+    ('Para çiçeği bir yapraktan çoğalır', 'Para çiçeğinin (Crassula ovata) kopan bir yaprağı bile toprağa değdiğinde köklenip yeni bir bitki oluşturabilir. Bu yüzden tek bir bitki yıllar içinde nesiller boyu paylaşılır.', 'ilginç', 'money_plant'),
+    ('Para ağacı Güney Afrika’dan geliyor', 'Para çiçeği Güney Afrika kökenlidir ve İngilizcede jade plant adıyla bilinir. İyi bakılırsa onlarca yıl yaşar; yaşlı bitkiler kalın gövdesiyle minyatür bir ağaca benzer.', 'tarihçe', 'money_plant'),
+    ('Paşa kılıcı geceleri çalışır', 'Paşa kılıcı CAM tipi fotosentez yapar: su kaybını azaltmak için gözeneklerini ağırlıklı olarak geceleri açar. Bu yüzden çok az suyla idare edebilir.', 'bilim', 'snake_plant'),
+    ('NASA ve paşa kılıcı', '1989’da yayımlanan bir NASA çalışması paşa kılıcını hava temizleyen bitkiler arasında göstermişti. Sonraki araştırmalar, sıradan bir evde etkisinin çok sınırlı olduğunu söylüyor. Yine de dayanıklı ve bakımı kolay bir bitkidir.', 'bilim', 'snake_plant'),
+    ('Kurdele çiçeğinin yavruları', 'Kurdele çiçeği uzun saplarının ucunda küçük yavru bitkiler üretir. Bunları ana bitkiden ayırıp suya ya da toprağa koyarak kolayca yeni bitki elde edebilirsiniz.', 'ilginç', 'spider_plant'),
+    ('Yaprak uçları neden kahverengileşir?', 'Kurdele çiçeğinin yaprak uçları kahverengileşiyorsa nedeni çoğu zaman musluk suyundaki klor ve flor ya da kuru havadır. Suyu bir gün dinlendirmek veya yağmur suyu kullanmak yardımcı olabilir.', 'bakım ipucu', 'spider_plant'),
+    ('Venüs’ün sinekkapanı sayar', 'Venüs’ün sinekkapanı tuzağını yaklaşık saniyenin onda biri kadar sürede kapatır. Kapanması için yaklaşık 20 saniye içinde iki kez uyarılması gerekir; böylece yağmur damlası gibi boş uyarılarla enerji harcamaz.', 'ilginç', NULL),
+    ('Utangaç mimoza', 'Mimosa pudica dokunulduğunda yapraklarını saniyeler içinde kapatır. Bu hareket, yaprak saplarındaki hücrelerin su basıncının hızla değişmesiyle olur.', 'bilim', NULL),
+    ('Günde 90 cm uzayan bitki', 'Bazı bambu türleri günde 90 cm’ye kadar uzayabilir ve bilinen en hızlı büyüyen bitkiler arasındadır. Bambu bir ağaç değil, çimen ailesinin üyesidir.', 'ilginç', NULL),
+    ('Lale çılgınlığı', 'Osmanlı bahçelerinden 16. yüzyılda Avrupa’ya ulaşan lale, 1630’larda Hollanda’da öyle değerlendi ki anlatılanlara göre bazı nadir soğanlar bir evin fiyatına satıldı. Tarihçiler olayın boyutunun abartıldığını da düşünüyor, ama bu olay ilk büyük spekülasyon örneklerinden biri sayılır.', 'tarihçe', NULL),
+    ('Muz ağacı ağaç değil', 'Muz ‘ağacı’ aslında dev bir otsu bitkidir. Gövde sandığımız yapı, iç içe geçmiş yaprak saplarından oluşan bir sahte gövdedir.', 'bilim', NULL),
+    ('Çileğin tohumları dışarıda', 'Çileğin yüzeyindeki küçük ‘tohumlar’ aslında her biri bir tohum taşıyan ayrı küçük meyvelerdir. Çileğin etli kısmı ise botanik olarak çiçeğin şişmiş tabanıdır.', 'bilim', NULL),
+    ('Domates meyve mi sebze mi?', 'Botanik olarak domates bir meyvedir. 1893’te ABD Yüksek Mahkemesi gümrük vergisi açısından domatesi sebze saymıştır; gerekçe botanik değil, sofradaki kullanımıydı.', 'tarihçe', NULL),
+    ('Kakao: tanrıların yiyeceği', 'Çikolatanın hammaddesi kakao, Theobroma cacao ağacından gelir ve bilimsel adı ‘tanrıların yiyeceği’ anlamına gelir. Çiçeklerini doğrudan gövdesinde ve kalın dallarında açar.', 'ilginç', NULL),
+    ('Kahvenin keşfi', 'Efsaneye göre kahveyi Etiyopya’da, keçilerinin kahve çekirdeklerini yedikten sonra hareketlendiğini fark eden Kaldi adlı bir çoban keşfetti. Kahve sonra Yemen’e, oradan Osmanlı topraklarına ve Avrupa’ya yayıldı.', 'tarihçe', NULL),
+    ('Güneşi izleyen ayçiçeği', 'Genç ayçiçekleri gün boyunca güneşi doğudan batıya izler, geceleri yeniden doğuya döner. Olgunlaşıp çiçek açınca ise çoğunlukla doğuya bakarak sabit kalır.', 'ilginç', NULL),
+    ('4.800 yıllık ağaç', 'Kaliforniya’nın White Mountains bölgesindeki uzun ömürlü çam (Pinus longaeva) bireylerinden bazıları 4.800 yılı aşkın yaşa ulaşmıştır. Bu, bilinen en yaşlı tek ağaçlar arasındadır.', 'ilginç', NULL),
+    ('Dünyanın en büyük çiçeği', 'Endonezya ve Malezya ormanlarında yetişen Rafflesia arnoldii yaklaşık 1 metre çapına ulaşabilir. Yaprağı, gövdesi ve kökü yoktur; çürümüş et gibi kokarak sinekleri çeker.', 'ilginç', NULL),
+    ('Vanilya bir orkidedir', 'Vanilya, bir orkide türünün (Vanilla planifolia) meyvesinden elde edilir. Meksika dışında doğal tozlaştırıcısı olmadığı için çiçekler elle tozlaştırılır. Bu yöntemi 1841’de Réunion Adası’nda 12 yaşındaki Edmond Albius buldu.', 'tarihçe', NULL),
+    ('Oksijenin kaynağı okyanus', 'Tahminlere göre dünyadaki oksijenin yaklaşık yarısı karadaki bitkilerden değil, okyanuslardaki fitoplanktonlardan gelir.', 'bilim', NULL),
+    ('Parmak testi', 'Sulama zamanını anlamak için parmağını toprağa 2-3 cm sokman yeterli. Toprak hâlâ nemliyse bekle: ev bitkilerinin çoğu susuzluktan değil, fazla sudan zarar görür.', 'bakım ipucu', NULL),
+    ('Kışın daha az su', 'Kışın günler kısalır ve büyüme yavaşlar; bu yüzden çoğu ev bitkisinin suya ihtiyacı azalır. Yazın sulama düzenini kışın aynen sürdürmek, kök çürümesinin sık görülen sebeplerinden biridir.', 'bakım ipucu', NULL),
+    ('Yaprakların tozunu al', 'Yapraklarda biriken toz ışığı engeller ve fotosentezi azaltır. Ayda bir yaprakları nemli bir bezle silmek bitkinin hem görünümüne hem sağlığına iyi gelir.', 'bakım ipucu', NULL),
+    ('Saksıyı çevir', 'Bitkiler ışığa doğru eğilir. Saksıyı haftada bir çeyrek tur çevirmek bitkinin tek tarafa doğru eğilmesini ve yamuk büyümesini önler.', 'bakım ipucu', NULL),
+    ('Oda sıcaklığında su', 'Çok soğuk su köklere şok yaşatabilir. Sulama suyunu önceden bekletip oda sıcaklığına getirmek bitki için daha rahat bir sulama sağlar.', 'bakım ipucu', NULL),
+    ('Sarı yaprak ne anlatır?', 'Yaprakların sararması çoğu zaman fazla sulamanın işaretidir; ama yetersiz ışık veya doğal yaşlanma da sebep olabilir. Karar vermeden önce toprağın nemine ve saksının drenajına bak.', 'bakım ipucu', NULL)
+) AS v(title, content, category, species_code)
+LEFT JOIN plant_species s ON s.species_code = v.species_code
+WHERE NOT EXISTS (SELECT 1 FROM plant_facts f WHERE f.title = v.title AND f.language = 'tr');
