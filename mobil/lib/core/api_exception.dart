@@ -1,8 +1,4 @@
 import 'package:dio/dio.dart';
-
-/// Sozlesme 2.5: Her hata ayni bicimde doner:
-/// {"error": {"code": "...", "message": "...", "fields": {...}}}
-/// Frontend `code` alanina gore davranir, `message` kullaniciya gosterilir.
 class ApiException implements Exception {
   final String code;
   final String message;
@@ -48,8 +44,6 @@ class ApiException implements Exception {
   @override
   String toString() => message;
 }
-
-/// Sozlesme 4.5: 60 saniyede sonuc gelmezse
 class AnalysisTimeoutException implements Exception {
   const AnalysisTimeoutException();
   @override

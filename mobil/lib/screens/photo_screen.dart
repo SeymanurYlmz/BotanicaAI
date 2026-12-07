@@ -7,9 +7,6 @@ import 'package:provider/provider.dart';
 import '../core/api_exception.dart';
 import '../state/analysis_flow_controller.dart';
 import 'analysis_screen.dart';
-
-/// FR-11: AI Tarama arayuzu — kamera cercevesi + kose braketleri.
-/// Kamera ile cek veya galeriden sec (JPEG/PNG/WebP, en fazla 10 MB).
 class PhotoScreen extends StatefulWidget {
   const PhotoScreen({super.key});
 
@@ -32,7 +29,6 @@ class _PhotoScreenState extends State<PhotoScreen> {
       if (picked == null || !mounted) return;
       final file = File(picked.path);
       final size = await file.length();
-      // Sozlesme 2.4: 413 Payload Too Large — mumkunse istemcide yakala.
       if (size > 10 * 1024 * 1024) {
         throw const ApiException(
           code: 'FILE_TOO_LARGE',
@@ -73,7 +69,6 @@ class _PhotoScreenState extends State<PhotoScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Tarama cercevesi
           AspectRatio(
             aspectRatio: 3 / 4,
             child: ClipRRect(
@@ -88,7 +83,6 @@ class _PhotoScreenState extends State<PhotoScreen> {
                             size: 64, color: Colors.white.withOpacity(0.25))
                         : Image.file(_photo!, fit: BoxFit.cover),
                   ),
-                  // Kose braketleri
                   const _ScanCorner(
                       top: 20, left: 20, isTop: true, isLeft: true),
                   const _ScanCorner(
@@ -168,8 +162,6 @@ class _PhotoScreenState extends State<PhotoScreen> {
     );
   }
 }
-
-/// Tarama cercevesinin koselerindeki beyaz L braketleri.
 class _ScanCorner extends StatelessWidget {
   final double? top, bottom, left, right;
   final bool isTop, isLeft;

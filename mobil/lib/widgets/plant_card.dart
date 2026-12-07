@@ -3,8 +3,6 @@ import 'package:intl/intl.dart';
 
 import '../models/plant_summary.dart';
 import 'status_chip.dart';
-
-/// Sozlesme 4.7: Kart gorunumu — fotograf, ad, durum, sulama bilgisi (FR-19, FR-23).
 class PlantCard extends StatelessWidget {
   final PlantSummary plant;
   final VoidCallback onTap;

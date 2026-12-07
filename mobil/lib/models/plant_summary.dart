@@ -1,4 +1,3 @@
-/// Sozlesme 4.7: GET /plants yanitindaki liste elemani.
 class PlantSummary {
   final int id;
   final String nickname;
@@ -35,8 +34,6 @@ class PlantSummary {
         daysUntilWatering: (j['days_until_watering'] as num?)?.toInt(),
       );
 }
-
-/// Sozlesme 2.6: Liste yanitlari sayfalanir.
 class PagedResponse<T> {
   final List<T> items;
   final int page;

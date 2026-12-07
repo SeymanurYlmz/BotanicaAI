@@ -3,9 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api_exception.dart';
 import '../state/app_state.dart';
-
-/// FR-01 / FR-02: Karşılama / Giriş ekranı.
-/// Hata mesajlari Sozlesme 2.5'teki standart formattan gelir (error.message).
+import 'forgot_password_screen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -65,7 +63,6 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Gercek yaprak fotografi + beyaz sis
           Image.asset('assets/images/bg_leaves.jpg', fit: BoxFit.cover),
           Container(
             decoration: BoxDecoration(
@@ -88,7 +85,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                 const SizedBox(height: 12),
-                // Logo
                 Center(
                   child: Container(
                     width: 88,
@@ -222,11 +218,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           Center(
                             child: TextButton(
-                              onPressed: () =>
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text(
-                                        'Sifre sifirlama: POST /auth/forgot-password')),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const ForgotPasswordScreen()),
                               ),
                               child: Text(
                                 'Sifremi Unuttum?',

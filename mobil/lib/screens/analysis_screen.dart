@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../core/api_exception.dart';
 import '../data/demo_plants.dart';
 import '../models/analysis.dart';
 import '../state/analysis_flow_controller.dart';
 import '../state/app_state.dart';
 import '../main.dart';
-
-/// Sozlesme 4.4 / 4.5 + FR-13..17:
-/// - POST /analyses -> 202 (sonuc hemen YOK, polling sart)
-/// - GET /analyses/{id} -> pending | completed | failed
-/// - "Takibe Ekle" -> POST /plants (FR-17)
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
 
@@ -45,12 +41,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       if (photo == null) {
         throw const ApiException(code: 'VALIDATION_ERROR', message: 'Once fotograf secin.');
       }
-      // 1) Yukle: 202 {id, status: pending}
       final started = await app.analyses.start(
         photo: photo,
         environmentId: flow.environmentId,
       );
-      // 2) Poll: 2 sn arayla, completed/failed olunca dur (60 sn limiti)
       if (!mounted) return;
       setState(() => _phase = _Phase.polling);
       final result = await app.analyses.waitForResult(started.id);
@@ -74,8 +68,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       });
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.code == 'NETWORK_ERROR') {
-        // Sunucu yok -> gecici demo analizi goster
+      if (e.code == 'NETWORK_ERROR' && AppConfig.demoMode) {
         await _runDemoSimulation();
         return;
       }
@@ -85,9 +78,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       });
     }
   }
-
-  /// GECICI: backend olmadan analiz akisini denemek icin.
-  /// Gercek akisla ayni his: yukleniyor -> bekleniyor -> sonuc.
   Future<void> _runDemoSimulation() async {
     setState(() => _phase = _Phase.polling);
     await Future.delayed(const Duration(seconds: 3));
@@ -97,8 +87,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       _analysis = demoAnalysisResult();
     });
   }
-
-  /// FR-17 / Sozlesme 4.6: Takibe ekle -> POST /plants
   Future<void> _addToLibrary() async {
     final analysis = _analysis;
     if (analysis == null) return;
@@ -124,26 +112,27 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             nickname: nicknameCtrl.text.trim(),
           );
     } on ApiException catch (e) {
-      if (e.code == 'NETWORK_ERROR' && analysis.id >= 900) {
-        // Demo analizi -> yerel ekle
+      if (e.code == 'NETWORK_ERROR' &&
+          AppConfig.demoMode &&
+          analysis.id >= 900) {
         demoAddPlant(analysis, nicknameCtrl.text.trim());
       } else {
-        rethrow;
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.message)));
+        }
+        return;
       }
     }
-      // Akisi temizle, kitapliga don.
-      if (!mounted) return;
-      context.read<AnalysisFlowController>().reset();
-      shellKey.currentState?.setTab(0);
-      Navigator.of(context).popUntil((r) => r.isFirst);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bitki kitapliga eklendi. Sulama hatirlatmasi olusturuldu.')),
-      );
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    }
+    if (!mounted) return;
+    context.read<AnalysisFlowController>().reset();
+    shellKey.currentState?.setTab(0);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+          content: Text(
+              'Bitki kitapliga eklendi. Sulama hatirlatmasi olusturuldu.')),
+    );
   }
 
   @override
@@ -177,11 +166,30 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   Widget _buildResult(BuildContext context) {
     final a = _analysis!;
     final health = a.healthPercent ?? 0;
+    final recognitionNote = switch (a.recognitionStatus) {
+      'unsupported_species' =>
+        'Bu bitki henüz tanınamıyor; şu an 5 tür destekleniyor.',
+      'no_plant' => 'Fotoğrafta bitki tespit edilemedi.',
+      _ => null,
+    };
     final care = a.care;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Tur + saglik yuzdesi (FR-13)
+        if (recognitionNote != null)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline,
+                      color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(recognitionNote)),
+                ],
+              ),
+            ),
+          ),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -224,7 +232,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             ),
           ),
         ),
-        // Bakim puani (FR-13)
         if (a.careScore != null)
           Card(
             child: ListTile(
@@ -233,7 +240,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                   style: Theme.of(context).textTheme.titleMedium),
             ),
           ),
-        // Ozet analiz (FR-15)
         if (a.summaryText != null)
           Card(
             child: Padding(
@@ -241,7 +247,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
               child: Text(a.summaryText!),
             ),
           ),
-        // Bakim onerisi kartlari (FR-14)
         if (care != null) ...[
           const SizedBox(height: 4),
           Text('Bakim onerileri',
@@ -279,8 +284,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             ),
         ],
         const SizedBox(height: 16),
-        // BR-03: Bitki ancak kullanici "Takibe Ekle" dediginde plants'a eklenir.
-        // Yeniden analizde (plant_id dolu) buton gizlenir.
         if (a.plantId == null)
           FilledButton.icon(
             onPressed: _addToLibrary,

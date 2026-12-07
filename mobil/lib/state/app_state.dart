@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
 import '../core/session.dart';
+import '../config.dart';
 import '../models/auth_response.dart';
 import '../models/user.dart';
 import '../repositories/analysis_repository.dart';
@@ -9,9 +10,6 @@ import '../repositories/auth_repository.dart';
 import '../repositories/environment_repository.dart';
 import '../repositories/plant_repository.dart';
 import '../repositories/profile_repository.dart';
-
-/// Oturum durumunu ve repository'leri tutan ana state.
-/// Provider ile sunulur.
 class AppState extends ChangeNotifier {
   final SessionManager session = SessionManager();
   late final ApiClient api;
@@ -31,11 +29,8 @@ class AppState extends ChangeNotifier {
     plants = PlantRepository(api);
     profile = ProfileRepository(api);
   }
-
-    /// GECICI: backend hazir olana kadar giris ekranini atla.
-  static const bool devSkipLogin = true;
-
-  bool get isLoggedIn => devSkipLogin || (session.accessToken != null && user != null);
+  bool get isLoggedIn =>
+      AppConfig.demoMode || (session.accessToken != null && user != null);
 
   Future<void> init() async {
     await session.init();
@@ -79,9 +74,6 @@ class AppState extends ChangeNotifier {
     user = null;
     notifyListeners();
   }
-
-  /// ApiClient 401 -> refresh basarisiz oldugunda oturumu temizler;
-  /// UI'in giris ekranina dusmesi icin cagrilir.
   void onSessionExpired() {
     user = null;
     notifyListeners();

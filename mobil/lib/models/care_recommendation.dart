@@ -1,6 +1,3 @@
-/// Sozlesme 4.5: Analysis yanitindaki `care` blogu.
-/// Alan adlari AI JSON'i -> API yaniti -> care_recommendations tablosuyla birebir ayni
-/// olmalidir (Bolum 6). Uc yerde ayni isim -> donusum kodu gerekmez.
 class CareRecommendation {
   final int? wateringIntervalDays;
   final String? lightRequirement;

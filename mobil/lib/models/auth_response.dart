@@ -1,6 +1,4 @@
 import 'user.dart';
-
-/// Sozlesme 4.1 / 4.2: {user, access_token, refresh_token}
 class AuthResponse {
   final User user;
   final String accessToken;

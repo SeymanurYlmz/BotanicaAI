@@ -1,8 +1,5 @@
 import 'analysis.dart';
 import 'care_reminder.dart';
-
-/// Sozlesme 4.8: GET /plants/{id}
-/// Bilgi + Bakim + Takvim sekmelerinin verisini tek yanitta verir.
 class PlantDetail {
   final int id;
   final String nickname;

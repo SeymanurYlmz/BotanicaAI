@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../core/api_exception.dart';
 import '../data/demo_plants.dart';
 import '../models/plant_fact.dart';
@@ -10,9 +11,6 @@ import '../models/plant_summary.dart';
 import '../state/app_state.dart';
 import '../widgets/status_chip.dart';
 import 'plant_detail_screen.dart';
-
-/// FR-19 / FR-20: Kitaplik — 2 sutunlu kart izgarasi + arama.
-/// Sunucu ulasilmazsa GECICI demo veri gosterilir (backend beklenirken).
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
 
@@ -41,7 +39,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       _demo = false;
       return paged.items;
     } on ApiException catch (_) {
-      // Sunucu yok/yenilgisiz -> gecici demo veri
+      if (!AppConfig.demoMode) rethrow;
       _demo = true;
       return demoPlantSummaries;
     }
@@ -192,8 +190,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 }
-
-/// Sozlesme 4.7 kart gorunumu: fotograf, ad, durum, sulama bilgisi.
 class _PlantGridCard extends StatelessWidget {
   final PlantSummary plant;
   final VoidCallback onTap;
@@ -272,19 +268,21 @@ class _PlantGridCard extends StatelessWidget {
     return '-';
   }
 }
-
-/// Backend'den fotograf gelene kadar demo: tur adina gore gomulu gorsel.
-/// Backend calisinca cover_photo_url kullanilir, bu sadece arayuz kaldiracidir.
 String? demoAssetFor(String species) {
   final s = species.toLowerCase();
   if (s.contains('monstera')) return 'assets/images/monstera.jpg';
-  if (s.contains('sansevieria') || s.contains('kilic'))
+  if (s.contains('sansevieria') || s.contains('kilic') || s.contains('snake'))
     return 'assets/images/snake_plant.jpg';
   if (s.contains('ficus') || s.contains('incir'))
     return 'assets/images/fiddle_leaf.jpg';
   if (s.contains('aloe')) return 'assets/images/aloe_vera.jpg';
   if (s.contains('cactus') || s.contains('kaktus') || s.contains('cactaceae'))
     return 'assets/images/cactus.jpg';
+  if (s.contains('money') || s.contains('pothos') || s.contains('epipremnum') ||
+      s.contains('para'))
+    return 'assets/images/money_plant.jpg';
+  if (s.contains('spider') || s.contains('chlorophytum') || s.contains('kurdele'))
+    return 'assets/images/spider_plant.jpg';
   return null;
 }
 
@@ -305,8 +303,9 @@ class _PlantPhoto extends StatelessWidget {
       return Image.asset(asset!, fit: BoxFit.cover);
     }
     if (url == null || url!.isEmpty) return fallback;
+    final api = context.read<AppState>().api;
     return Image.network(
-      url!,
+      api.absoluteUrl(url),
       width: double.infinity,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => fallback,

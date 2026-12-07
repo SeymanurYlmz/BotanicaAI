@@ -1,4 +1,3 @@
-/// Sozlesme 4.10: GET /facts/today
 class PlantFact {
   final int id;
   final String title;

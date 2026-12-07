@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/home_shell.dart';
+import 'services/notification_service.dart';
 import 'screens/login_screen.dart';
 import 'state/analysis_flow_controller.dart';
 import 'state/app_state.dart';
-
-/// HomeShell'in sekme degistirmesine AnalysisScreen'den erismek icin global key.
 final GlobalKey<HomeShellState> shellKey = GlobalKey<HomeShellState>();
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('tr_TR');
+  await NotificationService.instance.init();
   runApp(
     MultiProvider(
       providers: [
@@ -35,7 +38,6 @@ class BotanicaApp extends StatelessWidget {
             useMaterial3: true,
             colorScheme: const ColorScheme(
               brightness: Brightness.light,
-              // Tasarim paleti: koyu yesil + nane beyazi
               primary: Color(0xFF1B4332),        // ana butonlar, vurgular
               onPrimary: Colors.white,
               secondary: Color(0xFF40916C),       // ikincil yesil

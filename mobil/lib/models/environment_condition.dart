@@ -1,4 +1,3 @@
-/// Sozlesme 4.3: POST /environments istek govdesi ve yaniti.
 enum LightLevel { low, medium, high }
 
 enum Placement { indoor, outdoor }
@@ -38,8 +37,6 @@ class EnvironmentCondition {
     this.notes,
     this.recordedAt,
   });
-
-  /// Sozlesme 2.2: Alan adlari snake_case; tarihler ISO 8601 (UTC).
   Map<String, dynamic> toJson() => {
         if (temperatureC != null) 'temperature_c': temperatureC,
         if (humidityPct != null) 'humidity_pct': humidityPct,
