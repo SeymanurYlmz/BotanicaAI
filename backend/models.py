@@ -147,3 +147,14 @@ class CareLog(Base):
     care_type: Mapped[str] = mapped_column(Text)
     performed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("clock_timestamp()"))
     note: Mapped[str | None] = mapped_column(Text)
+
+class PlantFact(Base):
+    __tablename__ = "plant_facts"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    title: Mapped[str] = mapped_column(Text)
+    content: Mapped[str] = mapped_column(Text)
+    category: Mapped[str | None] = mapped_column(Text)
+    species_id: Mapped[int | None] = mapped_column(ForeignKey("plant_species.id", ondelete="SET NULL"))
+    language: Mapped[str] = mapped_column(Text, server_default=text("'tr'"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("clock_timestamp()"))

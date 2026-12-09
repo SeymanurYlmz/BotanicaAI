@@ -1,15 +1,16 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from config import settings
 from database import get_db
+from dependencies import get_current_user
 from errors import AppError
 from models import AuthSession, User, UserSettings
-from schemas import LoginRequest, RefreshRequest, RegisterRequest, UserOut
+from schemas import LoginRequest, LogoutRequest, RefreshRequest, RegisterRequest, UserOut
 from security import create_access_token, create_refresh_token, hash_password, hash_token, verify_password
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
@@ -51,7 +52,6 @@ def register(data: RegisterRequest, db:Session = Depends(get_db)):
     tokens = issue_tokens(db, user)
     return {"user": UserOut.model_validate(user), **tokens}
 
-    return {"user": UserOut.model_validate(user)}
 
 @router.post("/login")
 def login(data: LoginRequest, db: Session = Depends(get_db)):
@@ -79,3 +79,21 @@ def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
         raise AppError(401, "TOKEN_EXPIRED", "Oturum süresi doldu, lütfen tekrar giriş yapın.")
     session.revoked_at = datetime.now(timezone.utc)
     return issue_tokens(db, user)
+
+@router.post("/logout", status_code=204)
+def logout(
+    data: LogoutRequest | None = None,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    query = select(AuthSession).where(
+        AuthSession.user_id == user.id,
+        AuthSession.revoked_at.is_(None),
+    )
+    if data is not None and data.refresh_token:
+        query = query.where(AuthSession.token_hash == hash_token(data.refresh_token))
+    now = datetime.now(timezone.utc)
+    for session in db.scalars(query).all():
+        session.revoked_at = now
+    db.commit()
+    return Response(status_code=204)
