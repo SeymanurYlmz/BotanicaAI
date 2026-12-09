@@ -212,3 +212,21 @@ class SpeciesOut(BaseModel):
 
 class SpeciesListOut(BaseModel):
     items: list[SpeciesOut]
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8)
+
+
+class DeviceTokenRequest(BaseModel):
+    push_token: str = Field(min_length=1)
+    platform: Literal["ios", "android"]
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(min_length=8)

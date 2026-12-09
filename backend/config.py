@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 30
     refresh_token_days: int = 30
+    password_reset_minutes: int = 30
     upload_dir: str = "uploads"
     max_upload_bytes: int = 10 * 1024 * 1024
     species_confidence_threshold: float = 0.60
