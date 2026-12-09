@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     refresh_token_days: int = 30
     upload_dir: str = "uploads"
     max_upload_bytes: int = 10 * 1024 * 1024
-    species_confidence_threshold: float = 0.70
+    species_confidence_threshold: float = 0.60
     daily_analysis_limit: int = 20
     ai_service_url: str | None = None
     ai_timeout_seconds: int = 25
