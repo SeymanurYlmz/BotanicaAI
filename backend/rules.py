@@ -3,9 +3,11 @@ from config import settings
 
 
 def decide_recognition(species_code, confidence, species) -> str:
-    if species_code is None:
+    if species_code == "not_a_plant":
         return "no_plant"
-    if species is None or confidence < settings.species_confidence_threshold:
+    if species_code is None or species is None or confidence is None:
+        return "unsupported_species"
+    if confidence < settings.species_confidence_threshold:
         return "unsupported_species"
     return "recognized"
 

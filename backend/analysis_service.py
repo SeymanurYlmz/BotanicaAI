@@ -79,7 +79,7 @@ def process_analysis(analysis_id: int) -> None:
             status = decide_recognition(result["species_code"], result["species_confidence"], species)
 
         analysis.recognition_status = status
-        analysis.species_confidence = result["species_confidence"]
+        analysis.species_confidence = result.get("species_confidence")
         analysis.health_percent = result["health_percent"]
         analysis.model_version = result["model_version"]
         analysis.raw_ai_response = result

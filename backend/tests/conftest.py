@@ -7,6 +7,9 @@ from sqlalchemy import delete
 from database import SessionLocal
 from main import app
 from models import User
+import pytest
+
+from config import settings
 
 
 @pytest.fixture(scope="session")
@@ -42,9 +45,7 @@ def cleanup_test_users():
     finally:
         db.close()
 
-import pytest
 
-from config import settings
 
 
 @pytest.fixture(autouse=True)

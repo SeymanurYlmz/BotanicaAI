@@ -167,3 +167,66 @@ class CalendarOut(BaseModel):
 class ReminderUpdate(BaseModel):
     is_active: bool | None = None
     interval_days: int | None = Field(default=None, ge=1)
+
+class UserUpdate(BaseModel):
+    full_name: str | None = Field(default=None, min_length=1, max_length=100)
+    profile_photo_url: str | None = None
+    language: str | None = Field(default=None, min_length=2, max_length=10)
+
+
+class SettingsOut(BaseModel):
+    watering_notif_enabled: bool
+    daily_fact_enabled: bool
+    reminder_time: str
+    timezone: str
+
+
+class SettingsUpdate(BaseModel):
+    watering_notif_enabled: bool | None = None
+    daily_fact_enabled: bool | None = None
+    reminder_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    timezone: str | None = Field(default=None, min_length=1, max_length=64)
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str | None = None
+
+
+class FactOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    content: str
+    category: str | None = None
+    species_id: int | None = None
+
+
+class SpeciesOut(BaseModel):
+    id: int
+    code: str
+    name_tr: str
+    name_en: str | None = None
+    scientific_name: str | None = None
+
+
+class SpeciesListOut(BaseModel):
+    items: list[SpeciesOut]
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8)
+
+
+class DeviceTokenRequest(BaseModel):
+    push_token: str = Field(min_length=1)
+    platform: Literal["ios", "android"]
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(min_length=8)
