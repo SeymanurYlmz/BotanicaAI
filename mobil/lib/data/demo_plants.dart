@@ -6,13 +6,9 @@ import '../models/care_reminder.dart';
 import '../models/plant_detail.dart';
 import '../models/plant_summary.dart';
 
-/// GECICI DEMO VERI — backend calismadan arayuzu gormek icin.
-/// Backend devreye girince bu dosya silinir; veri API'den gelir.
-/// Not: species adlari lib/screens/library_screen.dart'daki
-/// demoAssetFor() ile eslesir, gercek fotograflar assets'ten yuklenir.
 final demoPlantSummaries = <PlantSummary>[
   const PlantSummary(
-    id: 1, nickname: "Monstera'm", species: 'Monstera Deliciosa',
+    id: 1, nickname: 'Para Cicegim', species: 'Epipremnum Aureum',
     latestHealthPercent: 91, statusLabel: 'Cok Iyi',
     daysUntilWatering: 5,
   ),
@@ -22,7 +18,7 @@ final demoPlantSummaries = <PlantSummary>[
     daysUntilWatering: 12,
   ),
   const PlantSummary(
-    id: 3, nickname: 'Salon Incirim', species: 'Ficus Lyrata',
+    id: 3, nickname: 'Kurdele Cicegim', species: 'Chlorophytum Comosum',
     latestHealthPercent: 72, statusLabel: 'Iyi',
     daysUntilWatering: 2,
   ),
@@ -38,7 +34,6 @@ final demoPlantSummaries = <PlantSummary>[
   ),
 ];
 
-/// Demo bitki detayi: Bilgi/Bakim/Takvim sekmeleri dolu gorunur.
 PlantDetail? demoPlantDetail(int id) {
   final summary = demoPlantSummaries.where((p) => p.id == id).firstOrNull;
   if (summary == null) return null;
@@ -90,7 +85,6 @@ PlantDetail? demoPlantDetail(int id) {
   );
 }
 
-/// GECICI: Sunucu yokken analiz ekraninda gosterilecek sahte sonuc.
 Analysis demoAnalysisResult() {
   final pick = demoPlantSummaries[_demoRand.nextInt(demoPlantSummaries.length)];
   return Analysis(
@@ -113,7 +107,6 @@ Analysis demoAnalysisResult() {
   );
 }
 
-/// GECICI: Takibe Ekle (demo) — bitkiyi yerel listeye ekler.
 void demoAddPlant(Analysis a, String nickname) {
   demoPlantSummaries.add(PlantSummary(
     id: 100 + demoPlantSummaries.length,

@@ -1,4 +1,3 @@
-/// Sozlesme 4.8: Bitki detayindaki `reminders` listesi elemani.
 enum CareType { watering, fertilizing }
 
 extension CareTypeX on CareType {

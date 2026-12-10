@@ -10,8 +10,6 @@ import '../repositories/environment_repository.dart';
 import '../repositories/plant_repository.dart';
 import '../repositories/profile_repository.dart';
 
-/// Oturum durumunu ve repository'leri tutan ana state.
-/// Provider ile sunulur.
 class AppState extends ChangeNotifier {
   final SessionManager session = SessionManager();
   late final ApiClient api;
@@ -32,10 +30,7 @@ class AppState extends ChangeNotifier {
     profile = ProfileRepository(api);
   }
 
-    /// GECICI: backend hazir olana kadar giris ekranini atla.
-  static const bool devSkipLogin = true;
-
-  bool get isLoggedIn => devSkipLogin || (session.accessToken != null && user != null);
+  bool get isLoggedIn => session.accessToken != null && user != null;
 
   Future<void> init() async {
     await session.init();
@@ -80,8 +75,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// ApiClient 401 -> refresh basarisiz oldugunda oturumu temizler;
-  /// UI'in giris ekranina dusmesi icin cagrilir.
   void onSessionExpired() {
     user = null;
     notifyListeners();

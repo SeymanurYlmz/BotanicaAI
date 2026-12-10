@@ -7,17 +7,10 @@ import '../core/api_client.dart';
 import '../core/api_exception.dart';
 import '../models/analysis.dart';
 
-/// Sozlesme 4.4 / 4.5
 class AnalysisRepository {
   final ApiClient api;
   AnalysisRepository(this.api);
 
-  /// En onemli endpoint. Istek multipart/form-data:
-  /// - photo:      dosya (JPEG/PNG/WebP, en fazla 10 MB)
-  /// - environment_id: opsiyonel
-  /// - plant_id:   opsiyonel (bos -> yeni bitki adayi)
-  ///
-  /// Yanit 202: {"id": 41, "status": "pending"} — sonuc yok, polling sart.
   Future<Analysis> start({
     required File photo,
     int? environmentId,
@@ -47,8 +40,6 @@ class AnalysisRepository {
     return Analysis.fromJson(data as Map<String, dynamic>);
   }
 
-  /// Sozlesme 4.5: 2 sn'de bir sorgula; completed/failed olunca dur;
-  /// 60 sn'de (30 deneme) sonuc gelmezse [AnalysisTimeoutException].
   Future<Analysis> waitForResult(int id) async {
     for (var i = 0; i < AppConfig.maxPollAttempts; i++) {
       await Future.delayed(AppConfig.pollInterval);

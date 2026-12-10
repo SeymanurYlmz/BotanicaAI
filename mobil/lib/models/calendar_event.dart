@@ -1,8 +1,3 @@
-/// Sozlesme Bolum 5: GET /plants/{id}/calendar -> Takvim sekmesi.
-///
-/// NOT: Takvim yanitinin tam semasi rehberde verilmedi. Bu model esnek parse eder;
-/// backend /docs (Swagger) uzerindeki sema netlesince openapi.yaml'daki alan adlarina
-/// gore uyarlanmali.
 class CalendarEvent {
   final String careType; // 'watering' | 'fertilizing'
   final DateTime date;

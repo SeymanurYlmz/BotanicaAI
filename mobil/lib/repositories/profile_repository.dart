@@ -29,7 +29,6 @@ class UserSettings {
       };
 }
 
-/// Sozlesme: GET/PATCH /me, /me/settings, DELETE /me
 class ProfileRepository {
   final ApiClient api;
   ProfileRepository(this.api);
@@ -57,6 +56,5 @@ class ProfileRepository {
     return UserSettings.fromJson(data as Map<String, dynamic>);
   }
 
-  /// FR-35 + BR-07: Kisisel veriler silinir/anonimlesir.
   Future<void> deleteAccount() => api.delete('/me');
 }
