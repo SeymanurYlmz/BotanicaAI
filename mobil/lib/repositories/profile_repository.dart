@@ -28,6 +28,7 @@ class UserSettings {
         if (timezone != null) 'timezone': timezone,
       };
 }
+
 class ProfileRepository {
   final ApiClient api;
   ProfileRepository(this.api);
@@ -54,5 +55,6 @@ class ProfileRepository {
     final data = await api.patch('/me/settings', body: s.toJson());
     return UserSettings.fromJson(data as Map<String, dynamic>);
   }
+
   Future<void> deleteAccount() => api.delete('/me');
 }

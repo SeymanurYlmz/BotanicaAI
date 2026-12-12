@@ -58,10 +58,10 @@ def call_service(photo_path: str, known_species_code: str | None) -> dict:
         raise AIError("AI_TIMEOUT")
     except httpx.RequestError:
         raise AIError("AI_UNAVAILABLE")
-    return parse_response(response)
+    return parse_response(response, species_required="known_species_id" not in data)
 
 
-def parse_response(response: httpx.Response) -> dict:
+def parse_response(response: httpx.Response, species_required: bool = True) -> dict:
     if response.status_code == 400:
         raise AIError("INVALID_IMAGE")
     if response.status_code == 422:
@@ -77,7 +77,7 @@ def parse_response(response: httpx.Response) -> dict:
         data = response.json()
     except ValueError:
         raise AIError("AI_INVALID_OUTPUT")
-    validate_output(data)
+    validate_output(data, species_required)
     return data
 
 
@@ -100,16 +100,20 @@ def low_confidence_result(response: httpx.Response) -> dict | None:
     }
 
 
-def validate_output(data: dict) -> None:
+def validate_output(data: dict, species_required: bool = True) -> None:
     try:
         valid = (
-            isinstance(data["species_code"], str)
-            and isinstance(data["ai_class_index"], int)
-            and 0 <= float(data["species_confidence"]) <= 1
-            and 0 <= int(data["health_percent"]) <= 100
+            0 <= int(data["health_percent"]) <= 100
             and isinstance(data["model_version"], str)
             and isinstance(data["probabilities"], dict)
         )
+        if species_required:
+            valid = (
+                valid
+                and isinstance(data["species_code"], str)
+                and isinstance(data["ai_class_index"], int)
+                and 0 <= float(data["species_confidence"]) <= 1
+            )
     except (KeyError, TypeError, ValueError):
         valid = False
     if not valid:

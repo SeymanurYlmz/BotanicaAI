@@ -11,6 +11,7 @@ from routers.environments import router as environments_router
 from routers.plants import router as plants_router
 from routers.reminders import router as reminders_router
 from routers.users import router as users_router
+from routers.content import router as content_router
 
 app = FastAPI(title="BotanicaAI API", version="1.2.0")
 
@@ -25,6 +26,7 @@ app.include_router(environments_router)
 app.include_router(analyses_router)
 app.include_router(plants_router)
 app.include_router(reminders_router)
+app.include_router(content_router)
 
 
 @app.get("/api/v1/health")

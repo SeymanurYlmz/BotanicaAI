@@ -122,3 +122,23 @@ def test_mock_is_used_without_service_url(monkeypatch, photo):
     result = ai_client.analyze_photo(photo, "cactus")
     assert result["model_version"] == "mock-v0.1"
     assert result["species_code"] == "cactus"
+
+def test_known_species_does_not_require_species_fields(monkeypatch, photo):
+    payload = {
+        "health_percent": 80,
+        "model_version": "1.3.3-clip-direct",
+        "probabilities": {},
+    }
+    patch_post(monkeypatch, response=fake_response(200, payload))
+    result = ai_client.analyze_photo(photo, "aloe")
+    assert result["health_percent"] == 80
+
+
+def test_species_fields_required_without_known_species(monkeypatch, photo):
+    payload = {
+        "health_percent": 80,
+        "model_version": "1.3.3-clip-direct",
+        "probabilities": {},
+    }
+    patch_post(monkeypatch, response=fake_response(200, payload))
+    assert error_code(photo) == "AI_INVALID_OUTPUT"

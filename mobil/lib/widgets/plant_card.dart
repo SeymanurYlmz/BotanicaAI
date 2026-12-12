@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../models/plant_summary.dart';
 import 'status_chip.dart';
+
 class PlantCard extends StatelessWidget {
   final PlantSummary plant;
   final VoidCallback onTap;

@@ -1,5 +1,6 @@
 import 'analysis.dart';
 import 'care_reminder.dart';
+
 class PlantDetail {
   final int id;
   final String nickname;

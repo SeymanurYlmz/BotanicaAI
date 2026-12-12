@@ -26,6 +26,9 @@ SPECIES_CONFIDENCE_THRESHOLD = 0.0  # Eşik kapatıldı: Her fotoğrafta türü 
 DISEASE_TEMPERATURE = 1.4
 TOTAL_DISEASE_RATIO = 0.80          # Toplam hastalık yükü >= healthy * 0.80 ise baskın hastalığı seç
 CLOSE_MATCH_RATIO = 0.75
+CLIP_LOW_CONF_THRESHOLD = 0.60      # CLIP güveni bu değerin altındaysa ResNet50 geri bildirimini kontrol et
+CLIP_MARGIN_THRESHOLD = 0.20        # İlk iki CLIP türü arasındaki fark bundan küçükse belirsiz say
+MIN_RESNET_OVERRIDE_CONF = 0.25     # ResNet50 sınıfının türü değiştirebilmesi için gereken minimum olasılık
 MODEL_VERSION = "1.3.3-clip-direct"
 
 SPECIES_PROMPTS: dict[str, list[str]] = {
@@ -174,14 +177,58 @@ def intra_species_softmax(logits_1d: np.ndarray, idxs: list[int]) -> np.ndarray:
     return (exp_sub / s) if s > 1e-12 else (np.ones(len(idxs), dtype=np.float64) / len(idxs))
 
 
+def resolve_target_species(
+    species_list: list[dict],
+    species_probs: dict[str, float],
+    combined_probs_16: np.ndarray,
+    sp_to_indices: dict[str, list[int]],
+    class_names: list[str],
+) -> dict:
+    """
+    CLIP tür tahmini belirsizse (< 0.60 veya ilk iki tür farkı < 0.20),
+    16 sınıf içindeki en yüksek birleşik olasılığa bakarak türü düzeltir.
+    """
+    ranked_species = sorted(
+        species_list,
+        key=lambda sp: species_probs[sp["species_code"]],
+        reverse=True,
+    )
+    top_sp = ranked_species[0]
+    top_sp_code = top_sp["species_code"]
+    top_conf = species_probs[top_sp_code]
+    second_conf = species_probs[ranked_species[1]["species_code"]] if len(ranked_species) > 1 else 0.0
+
+    is_uncertain = (
+        top_conf < CLIP_LOW_CONF_THRESHOLD
+        or (top_conf - second_conf) < CLIP_MARGIN_THRESHOLD
+    )
+
+    if is_uncertain and len(combined_probs_16) > 0:
+        best_global_idx = int(np.argmax(combined_probs_16))
+        best_global_prob = float(combined_probs_16[best_global_idx])
+        best_global_cls = class_names[best_global_idx]
+
+        top_sp_indices = sp_to_indices.get(top_sp_code, [])
+        top_sp_best_prob = max(
+            (float(combined_probs_16[i]) for i in top_sp_indices),
+            default=0.0,
+        )
+
+        if best_global_prob >= MIN_RESNET_OVERRIDE_CONF and best_global_prob > top_sp_best_prob:
+            for sp in species_list:
+                if best_global_cls.startswith(f"{sp['species_code']}_"):
+                    return sp
+
+    return top_sp
+
 def calibrate_snake_plant_variegation(
     probs_16: np.ndarray,
     class_names: list[str],
     target_sp_code: str,
 ) -> np.ndarray:
     """
-    Yalnızca healthy taban olasılığı > 0.07 olan sınır durumlarda
-    kısmi dengeleme yapar; belirgin kurumuş yaprakları maskelemez.
+    Sağlıklı snake_plant varyetelerindeki (Laurentii sarı şerit veya Zeylanica enine bant)
+    sınır durum yanlış pozitiflerini dengeler; belirgin hastalıkları maskelemez.
     """
     if target_sp_code != "snake_plant":
         return probs_16
@@ -197,26 +244,24 @@ def calibrate_snake_plant_variegation(
     anthrac = float(probs_16[anthrac_idx])
     healthy = float(probs_16[healthy_idx])
 
+    # Durum 1: Sarı kenarlı (Laurentii) - wither baskın, anthrac düşük
     if wither < 0.75 and anthrac < 0.12 and healthy > 0.07:
         transfer = wither * 0.45
         probs_16 = probs_16.copy()
         probs_16[wither_idx] = wither - transfer
         probs_16[healthy_idx] = healthy + transfer
 
-    return probs_16
-
-    wither = float(probs_16[wither_idx])
-    anthrac = float(probs_16[anthrac_idx])
-    healthy = float(probs_16[healthy_idx])
-
-    if wither < 0.78 and anthrac < 0.15 and healthy > 0.05:
-        transfer = wither * 0.75
+    # Durum 2: Enine desenli (Zeylanica) - wither ve anthrac düşük-orta bandında sıkışmış
+    # Durum 2: Enine desenli / çiçekli (Zeylanica) - wither ve anthrac düşük-orta bandında
+    elif wither < 0.35 and anthrac < 0.30 and healthy > 0.06:
+        w_transfer = wither * 0.55
+        a_transfer = anthrac * 0.55
         probs_16 = probs_16.copy()
-        probs_16[wither_idx] = wither - transfer
-        probs_16[healthy_idx] = healthy + transfer
+        probs_16[wither_idx] = wither - w_transfer
+        probs_16[anthrac_idx] = anthrac - a_transfer
+        probs_16[healthy_idx] = healthy + w_transfer + a_transfer
 
     return probs_16
-
 
 # ---------------------------------------------------------------------------
 # 3. Uygulama Yaşam Döngüsü
@@ -367,7 +412,7 @@ async def analyze_plant(
         cond = intra_species_softmax(dis_logits, idxs)
         combined_probs_16[idxs] = species_probs[sp_code] * cond
 
-    # 4) Hedef türü doğrudan belirle
+    # 4) Hedef türü belirle (düşük CLIP güveninde ResNet50 geri bildirimi ile)
     if known_species_id is not None:
         matched = [sp for sp in species_list if int(sp["ai_class_index"]) == int(known_species_id)]
         if not matched:
@@ -377,7 +422,13 @@ async def analyze_plant(
             )
         target_sp = matched[0]
     else:
-        target_sp = max(species_list, key=lambda sp: species_probs[sp["species_code"]])
+        target_sp = resolve_target_species(
+            species_list=species_list,
+            species_probs=species_probs,
+            combined_probs_16=combined_probs_16,
+            sp_to_indices=sp_to_indices,
+            class_names=class_names,
+        )
 
     target_sp_code = target_sp["species_code"]
     target_sp_idx = int(target_sp["ai_class_index"])

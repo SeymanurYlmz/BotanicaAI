@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../config.dart';
-import '../data/demo_plants.dart';
-import '../services/notification_service.dart';
 import 'library_screen.dart';
 import 'environment_screen.dart';
 import 'profile_screen.dart';
+
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -15,25 +13,6 @@ class HomeShell extends StatefulWidget {
 
 class HomeShellState extends State<HomeShell> {
   int _index = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _scheduleDemoReminders();
-  }
-
-  Future<void> _scheduleDemoReminders() async {
-    if (!AppConfig.demoMode) return;
-    for (final p in demoPlantSummaries) {
-      final due = DateTime.now()
-          .add(Duration(days: p.daysUntilWatering ?? 7));
-      await NotificationService.instance.scheduleWatering(
-        plantId: p.id,
-        plantName: p.nickname,
-        dueDate: due,
-      );
-    }
-  }
 
   void setTab(int i) => setState(() => _index = i);
 
