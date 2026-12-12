@@ -6,5 +6,5 @@ class AppConfig {
   static const Duration pollInterval = Duration(seconds: 2);
   static const int maxPollAttempts = 30;
   static const int maxPhotoBytes = 10 * 1024 * 1024; // 10 MB
-  static const bool demoMode = true;
+  static const bool demoMode = false;
 }
