@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -305,7 +305,7 @@ class _PlantPhoto extends StatelessWidget {
     if (url == null || url!.isEmpty) return fallback;
     final api = context.read<AppState>().api;
     return Image.network(
-      api.absoluteUrl(url),
+      api.absoluteUrl(url!),
       width: double.infinity,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => fallback,

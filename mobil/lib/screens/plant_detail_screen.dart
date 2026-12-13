@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -137,7 +137,7 @@ class _HeaderPhoto extends StatelessWidget {
     if (url == null || url!.isEmpty) return fallback;
     final api = context.read<AppState>().api;
     return Image.network(
-      api.absoluteUrl(url),
+      api.absoluteUrl(url!),
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
