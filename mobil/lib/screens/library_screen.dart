@@ -25,12 +25,28 @@ class _LibraryScreenState extends State<LibraryScreen> {
   late Future<List<PlantSummary>> _future;
   PlantFact? _fact;
   bool _demo = false;
+  late final AppState _appState;
+  int _seenVersion = 0;
 
   @override
   void initState() {
     super.initState();
+    _appState = context.read<AppState>();
+    _seenVersion = _appState.plantsVersion;
+    _appState.addListener(_onAppStateChanged);
     _future = _load();
     _loadFact();
+  }
+
+  void _onAppStateChanged() {
+    if (_appState.plantsVersion != _seenVersion) {
+      _seenVersion = _appState.plantsVersion;
+      if (mounted) {
+        setState(() {
+          _future = _load();
+        });
+      }
+    }
   }
 
   Future<List<PlantSummary>> _load() async {
@@ -64,6 +80,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   void dispose() {
+    _appState.removeListener(_onAppStateChanged);
     _debounce?.cancel();
     _searchCtrl.dispose();
     super.dispose();

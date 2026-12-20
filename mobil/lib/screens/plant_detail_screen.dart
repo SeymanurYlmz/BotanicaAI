@@ -51,6 +51,39 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     }
   }
 
+  Future<void> _delete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Bitkiyi sil'),
+        content: const Text('Bu bitki kitapliktan silinecek. Emin misin?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Vazgec')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Sil')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await context.read<AppState>().plants.delete(widget.plantId);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      context.read<AppState>().notifyPlantsChanged();
+      Navigator.pop(context);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Bitki silindi.')),
+      );
+    } catch (e) {
+      if (mounted) {
+        _toast(e is ApiException ? e.message : 'Bitki silinemedi.');
+      }
+    }
+  }
+
   void _toast(String m) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
@@ -97,6 +130,19 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                 ),
               ),
             ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: CircleAvatar(
+                  backgroundColor: Colors.black.withOpacity(0.35),
+                  child: IconButton(
+                    icon: const Icon(Icons.delete_outline,
+                        color: Colors.white, size: 20),
+                    onPressed: _delete,
+                  ),
+                ),
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: _HeaderPhoto(url: d.latestAnalysis?.photoUrl),
             ),

@@ -64,7 +64,7 @@ class NotificationService {
 
   Future<void> showTest() async {
     await _plugin.show(
-        9999, 'BotanicAI', 'Bildirimler calisiyor', _factChannel);
+        9999, 'BotanicaAI', 'Bildirimler calisiyor', _factChannel);
   }
 
   Future<void> cancel(int id) => _plugin.cancel(id);

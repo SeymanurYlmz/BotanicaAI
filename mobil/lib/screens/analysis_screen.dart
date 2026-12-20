@@ -125,6 +125,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       }
     }
     if (!mounted) return;
+    context.read<AppState>().notifyPlantsChanged();
     context.read<AnalysisFlowController>().reset();
     shellKey.currentState?.setTab(0);
     Navigator.of(context).popUntil((r) => r.isFirst);

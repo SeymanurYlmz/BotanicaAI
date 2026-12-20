@@ -56,5 +56,14 @@ class ProfileRepository {
     return UserSettings.fromJson(data as Map<String, dynamic>);
   }
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) =>
+      api.post('/me/change-password', body: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      });
+
   Future<void> deleteAccount() => api.delete('/me');
 }

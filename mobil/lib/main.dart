@@ -32,7 +32,7 @@ class BotanicaApp extends StatelessWidget {
     return Consumer<AppState>(
       builder: (context, app, _) {
         return MaterialApp(
-          title: 'BotanicAI',
+          title: 'BotanicaAI',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             useMaterial3: true,

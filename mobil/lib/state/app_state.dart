@@ -21,6 +21,13 @@ class AppState extends ChangeNotifier {
 
   User? user;
 
+  int plantsVersion = 0;
+
+  void notifyPlantsChanged() {
+    plantsVersion++;
+    notifyListeners();
+  }
+
   AppState() {
     api = ApiClient(session);
     auth = AuthRepository(api);
@@ -45,6 +52,12 @@ class AppState extends ChangeNotifier {
       refreshToken: res.refreshToken,
     );
     await session.saveUser(res.user);
+    notifyListeners();
+  }
+
+  Future<void> updateUser(User updated) async {
+    user = updated;
+    await session.saveUser(updated);
     notifyListeners();
   }
 

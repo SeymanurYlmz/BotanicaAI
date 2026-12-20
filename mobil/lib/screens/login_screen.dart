@@ -99,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 18),
                 Center(
                   child: Text(
-                    'BotanicAI',
+                    'BotanicaAI',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.5,
