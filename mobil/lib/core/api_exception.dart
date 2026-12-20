@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-
 class ApiException implements Exception {
   final String code;
   final String message;
@@ -45,7 +44,6 @@ class ApiException implements Exception {
   @override
   String toString() => message;
 }
-
 class AnalysisTimeoutException implements Exception {
   const AnalysisTimeoutException();
   @override

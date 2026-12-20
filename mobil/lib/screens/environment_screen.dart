@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../core/api_exception.dart';
 import '../models/environment_condition.dart';
 import '../state/analysis_flow_controller.dart';
 import '../state/app_state.dart';
 import 'photo_screen.dart';
-
 class EnvironmentScreen extends StatefulWidget {
   const EnvironmentScreen({super.key});
 
@@ -58,7 +58,7 @@ class _EnvironmentScreenState extends State<EnvironmentScreen> {
         MaterialPageRoute(builder: (_) => const PhotoScreen()),
       );
     } on ApiException catch (e) {
-      if (e.code == 'NETWORK_ERROR') {
+      if (e.code == 'NETWORK_ERROR' && AppConfig.demoMode) {
         if (!mounted) return;
         context.read<AnalysisFlowController>().setEnvironment(999);
         Navigator.push(

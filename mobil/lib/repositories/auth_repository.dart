@@ -1,6 +1,5 @@
 import '../core/api_client.dart';
 import '../models/auth_response.dart';
-
 class AuthRepository {
   final ApiClient api;
   AuthRepository(this.api);
@@ -28,6 +27,5 @@ class AuthRepository {
     });
     return AuthResponse.fromJson(data as Map<String, dynamic>);
   }
-
   Future<void> logout() => api.post('/auth/logout');
 }

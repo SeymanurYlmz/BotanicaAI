@@ -5,7 +5,6 @@ import '../models/care_recommendation.dart';
 import '../models/care_reminder.dart';
 import '../models/plant_detail.dart';
 import '../models/plant_summary.dart';
-
 final demoPlantSummaries = <PlantSummary>[
   const PlantSummary(
     id: 1, nickname: 'Para Cicegim', species: 'Epipremnum Aureum',
@@ -33,7 +32,6 @@ final demoPlantSummaries = <PlantSummary>[
     daysUntilWatering: 14,
   ),
 ];
-
 PlantDetail? demoPlantDetail(int id) {
   final summary = demoPlantSummaries.where((p) => p.id == id).firstOrNull;
   if (summary == null) return null;
@@ -84,7 +82,6 @@ PlantDetail? demoPlantDetail(int id) {
     ],
   );
 }
-
 Analysis demoAnalysisResult() {
   final pick = demoPlantSummaries[_demoRand.nextInt(demoPlantSummaries.length)];
   return Analysis(
@@ -106,7 +103,6 @@ Analysis demoAnalysisResult() {
     analyzedAt: DateTime.now(),
   );
 }
-
 void demoAddPlant(Analysis a, String nickname) {
   demoPlantSummaries.add(PlantSummary(
     id: 100 + demoPlantSummaries.length,

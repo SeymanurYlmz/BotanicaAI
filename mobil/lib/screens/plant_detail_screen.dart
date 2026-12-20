@@ -1,15 +1,14 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../core/api_exception.dart';
 import '../data/demo_plants.dart';
-import '../models/calendar_event.dart';
+import '../models/calendar_event.dart'; // PlantCalendar, CareLogEntry, UpcomingCare
 import '../models/care_reminder.dart';
 import '../models/plant_detail.dart';
 import '../state/app_state.dart';
 import '../widgets/status_chip.dart';
-
 class PlantDetailScreen extends StatefulWidget {
   final int plantId;
   const PlantDetailScreen({super.key, required this.plantId});
@@ -48,6 +47,39 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         if (mounted) _toast('Demo: sulama kaydedildi (yerel)');
       } else if (mounted) {
         _toast(e.message);
+      }
+    }
+  }
+
+  Future<void> _delete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Bitkiyi sil'),
+        content: const Text('Bu bitki kitapliktan silinecek. Emin misin?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Vazgec')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Sil')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await context.read<AppState>().plants.delete(widget.plantId);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      context.read<AppState>().notifyPlantsChanged();
+      Navigator.pop(context);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Bitki silindi.')),
+      );
+    } catch (e) {
+      if (mounted) {
+        _toast(e is ApiException ? e.message : 'Bitki silinemedi.');
       }
     }
   }
@@ -98,6 +130,19 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                 ),
               ),
             ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: CircleAvatar(
+                  backgroundColor: Colors.black.withOpacity(0.35),
+                  child: IconButton(
+                    icon: const Icon(Icons.delete_outline,
+                        color: Colors.white, size: 20),
+                    onPressed: _delete,
+                  ),
+                ),
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: _HeaderPhoto(url: d.latestAnalysis?.photoUrl),
             ),
@@ -124,7 +169,6 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     );
   }
 }
-
 class _HeaderPhoto extends StatelessWidget {
   final String? url;
   const _HeaderPhoto({this.url});
@@ -137,8 +181,9 @@ class _HeaderPhoto extends StatelessWidget {
       child: Center(child: Icon(Icons.eco_outlined, size: 72, color: scheme.primary)),
     );
     if (url == null || url!.isEmpty) return fallback;
+    final api = context.read<AppState>().api;
     return Image.network(
-      url!,
+      api.absoluteUrl(url!),
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
@@ -353,33 +398,51 @@ class _CalendarTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<CalendarEvent>>(
+    return FutureBuilder<PlantCalendar>(
       future: context.read<AppState>().plants.calendar(plantId),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final events = snapshot.data!;
-        if (events.isEmpty) {
-          return const Center(child: Text('Takvim kaydi yok'));
-        }
+        final cal = snapshot.data!;
         final fmt = DateFormat('d MMMM yyyy', 'tr_TR');
-        return ListView.builder(
+        return ListView(
           padding: const EdgeInsets.all(16),
-          itemCount: events.length,
-          itemBuilder: (context, i) {
-            final e = events[i];
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(e.isPlanned
-                  ? Icons.event_note_outlined
-                  : Icons.check_circle_outline),
-              title: Text(careTypeTr(e.careType)),
-              subtitle: Text(fmt.format(e.date)),
-              trailing: Text(e.isPlanned ? 'Planlandi' : 'Yapildi',
-                  style: Theme.of(context).textTheme.labelSmall),
-            );
-          },
+          children: [
+            Text(cal.month,
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            if (cal.upcoming.isNotEmpty) ...[
+              Text('Planlanan', style: Theme.of(context).textTheme.titleSmall),
+              for (final u in cal.upcoming)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event_note_outlined),
+                  title: Text(careTypeTr(u.careType)),
+                  subtitle: Text(fmt.format(u.dueDate)),
+                  trailing: Text('Planlandi',
+                      style: Theme.of(context).textTheme.labelSmall),
+                ),
+              const Divider(height: 28),
+            ],
+            Text('Gecmis', style: Theme.of(context).textTheme.titleSmall),
+            if (cal.logs.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('Kayit yok'),
+              ),
+            for (final l in cal.logs)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.check_circle_outline),
+                title: Text(careTypeTr(l.careType)),
+                subtitle: Text(l.performedAt == null
+                    ? (l.note ?? '')
+                    : '${fmt.format(l.performedAt!)}${l.note != null ? ' - ${l.note}' : ''}'),
+                trailing: Text('Yapildi',
+                    style: Theme.of(context).textTheme.labelSmall),
+              ),
+          ],
         );
       },
     );

@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../core/api_exception.dart';
 import '../state/analysis_flow_controller.dart';
 import 'analysis_screen.dart';
-
 class PhotoScreen extends StatefulWidget {
   const PhotoScreen({super.key});
 
@@ -163,7 +162,6 @@ class _PhotoScreenState extends State<PhotoScreen> {
     );
   }
 }
-
 class _ScanCorner extends StatelessWidget {
   final double? top, bottom, left, right;
   final bool isTop, isLeft;

@@ -37,7 +37,6 @@ class EnvironmentCondition {
     this.notes,
     this.recordedAt,
   });
-
   Map<String, dynamic> toJson() => {
         if (temperatureC != null) 'temperature_c': temperatureC,
         if (humidityPct != null) 'humidity_pct': humidityPct,

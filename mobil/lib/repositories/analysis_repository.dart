@@ -6,11 +6,9 @@ import '../config.dart';
 import '../core/api_client.dart';
 import '../core/api_exception.dart';
 import '../models/analysis.dart';
-
 class AnalysisRepository {
   final ApiClient api;
   AnalysisRepository(this.api);
-
   Future<Analysis> start({
     required File photo,
     int? environmentId,
@@ -39,7 +37,6 @@ class AnalysisRepository {
     final data = await api.get('/analyses/$id');
     return Analysis.fromJson(data as Map<String, dynamic>);
   }
-
   Future<Analysis> waitForResult(int id) async {
     for (var i = 0; i < AppConfig.maxPollAttempts; i++) {
       await Future.delayed(AppConfig.pollInterval);

@@ -4,11 +4,9 @@ import '../models/care_log.dart';
 import '../models/plant_detail.dart';
 import '../models/plant_fact.dart';
 import '../models/plant_summary.dart';
-
 class PlantRepository {
   final ApiClient api;
   PlantRepository(this.api);
-
   Future<PlantSummary> addToLibrary({
     required int analysisId,
     required String nickname,
@@ -19,7 +17,6 @@ class PlantRepository {
     });
     return PlantSummary.fromJson(data as Map<String, dynamic>);
   }
-
   Future<PagedResponse<PlantSummary>> list({String? search, int page = 1}) async {
     final data = await api.get('/plants', query: {
       if (search != null && search.isNotEmpty) 'search': search,
@@ -31,12 +28,10 @@ class PlantRepository {
       PlantSummary.fromJson,
     );
   }
-
   Future<PlantDetail> detail(int id) async {
     final data = await api.get('/plants/$id');
     return PlantDetail.fromJson(data as Map<String, dynamic>);
   }
-
   Future<CareLogResult> logCare({
     required int plantId,
     required String careType, // 'watering' | 'fertilizing'
@@ -50,17 +45,10 @@ class PlantRepository {
     return CareLogResult.fromJson(data as Map<String, dynamic>);
   }
 
-  Future<List<CalendarEvent>> calendar(int plantId) async {
+  Future<PlantCalendar> calendar(int plantId) async {
     final data = await api.get('/plants/$plantId/calendar');
-    if (data is List) {
-      return data
-          .whereType<Map>()
-          .map((e) => CalendarEvent.fromJson(Map<String, dynamic>.from(e)))
-          .toList();
-    }
-    return const [];
+    return PlantCalendar.fromJson(data as Map<String, dynamic>);
   }
-
   Future<PlantFact?> factOfTheDay() async {
     final data = await api.get('/facts/today');
     if (data == null) return null;
@@ -72,6 +60,5 @@ class PlantRepository {
         if (nickname != null) 'nickname': nickname,
         if (notes != null) 'notes': notes,
       });
-
   Future<void> delete(int plantId) => api.delete('/plants/$plantId');
 }

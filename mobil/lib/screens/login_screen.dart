@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/api_exception.dart';
 import '../state/app_state.dart';
-
+import 'forgot_password_screen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -99,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 18),
                 Center(
                   child: Text(
-                    'BotanicAI',
+                    'BotanicaAI',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.5,
@@ -218,11 +218,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           Center(
                             child: TextButton(
-                              onPressed: () =>
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text(
-                                        'Sifre sifirlama: POST /auth/forgot-password')),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const ForgotPasswordScreen()),
                               ),
                               child: Text(
                                 'Sifremi Unuttum?',
