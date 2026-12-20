@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
 import '../core/session.dart';
+import '../config.dart';
 import '../models/auth_response.dart';
 import '../models/user.dart';
 import '../repositories/analysis_repository.dart';
@@ -9,7 +10,6 @@ import '../repositories/auth_repository.dart';
 import '../repositories/environment_repository.dart';
 import '../repositories/plant_repository.dart';
 import '../repositories/profile_repository.dart';
-
 class AppState extends ChangeNotifier {
   final SessionManager session = SessionManager();
   late final ApiClient api;
@@ -21,6 +21,13 @@ class AppState extends ChangeNotifier {
 
   User? user;
 
+  int plantsVersion = 0;
+
+  void notifyPlantsChanged() {
+    plantsVersion++;
+    notifyListeners();
+  }
+
   AppState() {
     api = ApiClient(session);
     auth = AuthRepository(api);
@@ -29,8 +36,8 @@ class AppState extends ChangeNotifier {
     plants = PlantRepository(api);
     profile = ProfileRepository(api);
   }
-
-  bool get isLoggedIn => session.accessToken != null && user != null;
+  bool get isLoggedIn =>
+      AppConfig.demoMode || (session.accessToken != null && user != null);
 
   Future<void> init() async {
     await session.init();
@@ -45,6 +52,12 @@ class AppState extends ChangeNotifier {
       refreshToken: res.refreshToken,
     );
     await session.saveUser(res.user);
+    notifyListeners();
+  }
+
+  Future<void> updateUser(User updated) async {
+    user = updated;
+    await session.saveUser(updated);
     notifyListeners();
   }
 
@@ -74,7 +87,6 @@ class AppState extends ChangeNotifier {
     user = null;
     notifyListeners();
   }
-
   void onSessionExpired() {
     user = null;
     notifyListeners();

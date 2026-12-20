@@ -23,6 +23,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<UserSettings> _load() => context.read<AppState>().profile.settings();
 
+  void _snack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _applySettings(UserSettings saved) {
+    if (!mounted) return;
+    setState(() {
+      _settingsFuture = Future.value(saved);
+    });
+  }
+
   Future<void> _toggle(UserSettings s, {bool? watering, bool? daily}) async {
     final updated = UserSettings(
       wateringNotifEnabled: watering ?? s.wateringNotifEnabled,
@@ -32,11 +43,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     try {
       final saved = await context.read<AppState>().profile.updateSettings(updated);
-      if (mounted) setState(() => _settingsFuture = Future.value(saved));
+      _applySettings(saved);
     } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-      }
+      if (mounted) _snack(e.message);
+    }
+  }
+
+  TimeOfDay _parseTime(String? value) {
+    if (value == null || value.length < 5) {
+      return const TimeOfDay(hour: 9, minute: 0);
+    }
+    final h = int.tryParse(value.substring(0, 2));
+    final m = int.tryParse(value.substring(3, 5));
+    if (h == null || m == null) return const TimeOfDay(hour: 9, minute: 0);
+    return TimeOfDay(hour: h, minute: m);
+  }
+
+  String _timeLabel(String? value) {
+    if (value == null || value.length < 5) return '09:00';
+    return value.substring(0, 5);
+  }
+
+  Future<void> _pickTime(UserSettings? s) async {
+    if (s == null) return;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _parseTime(s.reminderTime),
+    );
+    if (picked == null) return;
+    final text =
+        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    final updated = UserSettings(
+      wateringNotifEnabled: s.wateringNotifEnabled,
+      dailyFactEnabled: s.dailyFactEnabled,
+      reminderTime: text,
+      timezone: s.timezone,
+    );
+    try {
+      final saved = await context.read<AppState>().profile.updateSettings(updated);
+      _applySettings(saved);
+    } on ApiException catch (e) {
+      if (mounted) _snack(e.message);
+    }
+  }
+
+  Future<void> _editProfile() async {
+    final app = context.read<AppState>();
+    final nameCtrl = TextEditingController(text: app.user?.fullName ?? '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Profili duzenle'),
+        content: TextField(
+          controller: nameCtrl,
+          decoration: const InputDecoration(labelText: 'Ad soyad'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Vazgec')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Kaydet')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final name = nameCtrl.text.trim();
+    if (name.isEmpty) return;
+    try {
+      final updated = await app.profile.updateMe(fullName: name);
+      await app.updateUser(updated);
+      if (mounted) _snack('Profil guncellendi.');
+    } on ApiException catch (e) {
+      if (mounted) _snack(e.message);
+    }
+  }
+
+  Future<void> _changePassword() async {
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sifre degistir'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: currentCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Mevcut sifre'),
+            ),
+            TextField(
+              controller: newCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                  labelText: 'Yeni sifre (en az 8 karakter)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Vazgec')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Kaydet')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await context.read<AppState>().profile.changePassword(
+            currentPassword: currentCtrl.text,
+            newPassword: newCtrl.text,
+          );
+      if (mounted) _snack('Sifre degistirildi.');
+    } on ApiException catch (e) {
+      if (mounted) _snack(e.message);
     }
   }
 
@@ -58,10 +183,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (ok == true && mounted) {
+    if (ok != true || !mounted) return;
+    try {
       await context.read<AppState>().profile.deleteAccount();
-      if (mounted) await context.read<AppState>().logout();
+    } on ApiException catch (e) {
+      if (mounted) _snack(e.message);
+      return;
+    } catch (_) {
+      if (mounted) _snack('Hesap silinemedi, tekrar deneyin.');
+      return;
     }
+    if (mounted) await context.read<AppState>().logout();
   }
 
   @override
@@ -78,10 +210,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           subtitle: Text(user?.email ?? ''),
           trailing: IconButton(
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () =>
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Profil duzenleme: PATCH /me')),
-                ),
+            onPressed: _editProfile,
           ),
         ),
         const SizedBox(height: 16),
@@ -113,10 +242,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Hatirlatma saati'),
-                  trailing: Text(s?.reminderTime ?? '09:00'),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Saat secici: PATCH /me/settings')),
-                  ),
+                  trailing: Text(_timeLabel(s?.reminderTime)),
+                  onTap: () => _pickTime(s),
                 ),
               ],
             );
@@ -127,9 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           leading: Icon(Icons.lock_outline,
               color: Theme.of(context).colorScheme.outline),
           title: const Text('Sifre degistir'),
-          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('POST /me/change-password')),
-          ),
+          onTap: _changePassword,
         ),
         ListTile(
           leading: Icon(Icons.delete_outline,
@@ -146,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 16),
         Center(
-          child: Text('BotanicAI v1.0',
+          child: Text('BotanicaAI v1.0',
               style: Theme.of(context).textTheme.labelSmall),
         ),
       ],

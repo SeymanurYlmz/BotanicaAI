@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-
 class AnalysisFlowController extends ChangeNotifier {
   int? environmentId;
   File? photo;

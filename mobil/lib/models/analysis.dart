@@ -1,11 +1,9 @@
 import 'care_recommendation.dart';
-
 enum AnalysisStatus { pending, completed, failed }
 
 class Analysis {
   final int id;
   final AnalysisStatus status;
-
   final String? photoUrl;      // photo_url
   final int? plantId;          // plant_id: null -> henuz takipte degil (BR-03)
   final String? detectedSpecies;
@@ -14,9 +12,9 @@ class Analysis {
   final String? summaryText;
   final CareRecommendation? care;
   final DateTime? analyzedAt;
-
   final String? errorCode;
   final String? errorMessage;
+  final String? recognitionStatus;
 
   const Analysis({
     required this.id,
@@ -31,6 +29,7 @@ class Analysis {
     this.analyzedAt,
     this.errorCode,
     this.errorMessage,
+    this.recognitionStatus,
   });
 
   bool get isCompleted => status == AnalysisStatus.completed;
@@ -59,6 +58,7 @@ class Analysis {
           j['analyzed_at'] == null ? null : DateTime.parse(j['analyzed_at'] as String),
       errorCode: err?['code'],
       errorMessage: err?['message'],
+      recognitionStatus: j['recognition_status'],
     );
   }
 }

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../models/user.dart';
-
 class SessionManager {
   static const _kAccess = 'access_token';
   static const _kRefresh = 'refresh_token';

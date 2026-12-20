@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/care_reminder.dart';
-
 class StatusChip extends StatelessWidget {
   final String? label;
   const StatusChip({super.key, this.label});
@@ -33,6 +32,9 @@ class StatusChip extends StatelessWidget {
       return (Colors.green, Colors.green.shade800);
     }
     if (lower.contains('iyi')) return (Colors.green, Colors.green.shade800);
+    if (lower.contains('kötü') || lower.contains('kotu')) {
+      return (Colors.red, Colors.red.shade700);
+    }
     if (lower.contains('orta') || lower.contains('dikkat')) {
       return (Colors.orange, Colors.orange.shade800);
     }

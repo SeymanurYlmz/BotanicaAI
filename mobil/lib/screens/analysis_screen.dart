@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../core/api_exception.dart';
 import '../data/demo_plants.dart';
 import '../models/analysis.dart';
 import '../state/analysis_flow_controller.dart';
 import '../state/app_state.dart';
 import '../main.dart';
-
 class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key});
 
@@ -68,7 +68,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       });
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.code == 'NETWORK_ERROR') {
+      if (e.code == 'NETWORK_ERROR' && AppConfig.demoMode) {
         await _runDemoSimulation();
         return;
       }
@@ -78,7 +78,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       });
     }
   }
-
   Future<void> _runDemoSimulation() async {
     setState(() => _phase = _Phase.polling);
     await Future.delayed(const Duration(seconds: 3));
@@ -88,7 +87,6 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       _analysis = demoAnalysisResult();
     });
   }
-
   Future<void> _addToLibrary() async {
     final analysis = _analysis;
     if (analysis == null) return;
@@ -114,7 +112,9 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             nickname: nicknameCtrl.text.trim(),
           );
     } on ApiException catch (e) {
-      if (e.code == 'NETWORK_ERROR' && analysis.id >= 900) {
+      if (e.code == 'NETWORK_ERROR' &&
+          AppConfig.demoMode &&
+          analysis.id >= 900) {
         demoAddPlant(analysis, nicknameCtrl.text.trim());
       } else {
         if (mounted) {
@@ -125,6 +125,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       }
     }
     if (!mounted) return;
+    context.read<AppState>().notifyPlantsChanged();
     context.read<AnalysisFlowController>().reset();
     shellKey.currentState?.setTab(0);
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -166,10 +167,30 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
   Widget _buildResult(BuildContext context) {
     final a = _analysis!;
     final health = a.healthPercent ?? 0;
+    final recognitionNote = switch (a.recognitionStatus) {
+      'unsupported_species' =>
+        'Bu bitki henüz tanınamıyor; şu an 5 tür destekleniyor.',
+      'no_plant' => 'Fotoğrafta bitki tespit edilemedi.',
+      _ => null,
+    };
     final care = a.care;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (recognitionNote != null)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline,
+                      color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(recognitionNote)),
+                ],
+              ),
+            ),
+          ),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),

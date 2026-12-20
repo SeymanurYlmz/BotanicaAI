@@ -34,7 +34,6 @@ class PlantSummary {
         daysUntilWatering: (j['days_until_watering'] as num?)?.toInt(),
       );
 }
-
 class PagedResponse<T> {
   final List<T> items;
   final int page;
